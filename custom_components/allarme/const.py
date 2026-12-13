@@ -16,7 +16,7 @@ from homeassistant.components.alarm_control_panel import (
     AlarmControlPanelEntityFeature,
 )
 
-VERSION = "0.1.9"
+VERSION = "0.1.10"
 NAME = "Allarme"
 MANUFACTURER = "@albertolivetti"
 

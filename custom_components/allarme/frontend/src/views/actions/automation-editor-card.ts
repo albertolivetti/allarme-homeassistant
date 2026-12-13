@@ -1,7 +1,6 @@
 // Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 import { LitElement, html, TemplateResult, CSSResultGroup, css } from 'lit';
 import { property, customElement } from 'lit/decorators.js';
-import { mdiClose } from '@mdi/js';
 import {
   AllarmeAutomation,
   EAlarmEvent,
@@ -40,6 +39,10 @@ import { loadHaYamlEditor } from '../../load-ha-elements';
 
 import '../../components/allarme-selector';
 import '../../components/allarme-select';
+import { overviewStyles } from '../overview/overview-styles';
+import { pageStyles } from '../page-styles';
+import '../../dialogs/confirm-delete-dialog';
+import { fireEvent } from '../../fire_event';
 
 enum ViewMode {
   Yaml,
@@ -110,13 +113,18 @@ export class AutomationEditorCard extends LitElement {
   protected render(): TemplateResult {
     if (!this.hass || !this.areas || !this.allarmeConfig) return html``;
     return html`
-      <div class="heading">
-        <ha-icon-button .path=${mdiClose} @click=${this._cancelClick} class="icon"></ha-icon-button>
-        <div class="header">${localize('panels.actions.cards.new_action.title', this.hass.language)}</div>
-        <div class="description">${localize('panels.actions.cards.new_action.description', this.hass.language)}</div>
+      <div class="page">
+      <a class="back" href=${exportPath('actions')} @click=${(ev: Event) => { ev.preventDefault(); this._cancelClick(); }}>
+        <ha-icon icon="mdi:arrow-left"></ha-icon>${localize('menu.actions', this.hass.language)}
+      </a>
+      <div class="page-head">
+        <div class="grow">
+          <h1>${this.item?.name || localize('panels.actions.cards.new_action.title', this.hass.language)}</h1>
+          <p class="muted">${localize('panels.actions.cards.new_action.description', this.hass.language)}</p>
+        </div>
       </div>
-      <div class="section-header">${localize('panels.actions.cards.new_notification.trigger', this.hass.language)}</div>
-      <ha-card>
+      <section class="card ed">
+        <h2 class="ed-title">${localize('panels.actions.cards.new_notification.trigger', this.hass.language)}</h2>
         <div class="card-content">
           <allarme-settings-row .narrow=${this.narrow} .large=${true} first>
             <span slot="heading">
@@ -182,10 +190,10 @@ export class AutomationEditorCard extends LitElement {
             ></allarme-selector>
           </allarme-settings-row>
         </div>
-      </ha-card>
+      </section>
 
-      <div class="section-header">${localize('panels.actions.cards.new_notification.action', this.hass.language)}</div>
-      <ha-card>
+      <section class="card ed">
+        <h2 class="ed-title">${localize('panels.actions.cards.new_notification.action', this.hass.language)}</h2>
         <div class="card-content">
           ${this.viewMode == ViewMode.UI
         ? html`
@@ -274,10 +282,10 @@ export class AutomationEditorCard extends LitElement {
             <ha-icon slot="end" icon="hass:arrow-right"></ha-icon>
           </ha-button>
         </div>
-      </ha-card>
+      </section>
 
-      <div class="section-header">${localize('panels.actions.cards.new_notification.options', this.hass.language)}</div>
-      <ha-card>
+      <section class="card ed">
+        <h2 class="ed-title">${localize('panels.actions.cards.new_notification.options', this.hass.language)}</h2>
         <div class="card-content">
           <allarme-settings-row .narrow=${this.narrow} .large=${true} first>
             <span slot="heading">
@@ -296,33 +304,18 @@ export class AutomationEditorCard extends LitElement {
             ></ha-input>
           </allarme-settings-row>
 
-          ${this.item?.automation_id
-        ? html`
-                <allarme-settings-row .narrow=${this.narrow}>
-                  <span slot="heading">
-                    ${localize('panels.actions.cards.new_notification.fields.delete.heading', this.hass.language)}
-                  </span>
-                  <span slot="description">
-                    ${localize('panels.actions.cards.new_notification.fields.delete.description', this.hass.language)}
-                  </span>
-                  <div>
-                    <ha-button appearance="filled" variant="danger" @click=${this._deleteClick}>
-                      <ha-icon slot="start" icon="hass:trash-can-outline"></ha-icon>
-                      ${this.hass.localize('ui.common.delete')}
-                    </ha-button>
-                  </div>
-                </allarme-settings-row>
-              `
-        : ''}
         </div>
-      </ha-card>
+      </section>
 
-      <div class="actions">
-        <ha-button appearance="filled" @click=${this._saveClick} style="width: 100%">
-          <ha-icon slot="start" icon="hass:content-save-outline"></ha-icon>
-          ${this.hass.localize('ui.common.save')}
-        </ha-button>
+      <div class="footer">
+        <button class="btn primary" @click=${this._saveClick}>${this.hass.localize('ui.common.save')}</button>
+        <button class="btn outline" @click=${this._cancelClick}>${this.hass.localize('ui.common.cancel')}</button>
+        <span class="grow"></span>
+        ${this.item?.automation_id
+        ? html`<button class="btn danger" @click=${this._confirmDelete}>${this.hass.localize('ui.common.delete')}</button>`
+        : ''}
       </div>
+    </div>
     `;
   }
 
@@ -612,12 +605,28 @@ export class AutomationEditorCard extends LitElement {
     });
   }
 
+  private _confirmDelete(ev: Event) {
+    fireEvent(ev.target as HTMLElement, 'show-dialog', {
+      dialogTag: 'allarme-confirm-delete-dialog',
+      dialogImport: () => import('../../dialogs/confirm-delete-dialog'),
+      dialogParams: {
+        title: localize('panels.actions_page.delete_confirm_title', this.hass.language),
+        description: localize('panels.actions_page.delete_confirm', this.hass.language, 'name', this.config.name || ''),
+        cancel: () => {},
+        confirm: () => this._deleteClick(ev),
+      },
+    });
+  }
+
   private _cancelClick() {
     navigate(this, exportPath('actions'), true);
   }
 
   static get styles(): CSSResultGroup {
-    return css`
+    return [
+      overviewStyles,
+      pageStyles,
+      css`
       div.content {
         padding: 28px 20px 0;
         max-width: 1040px;
@@ -678,6 +687,57 @@ export class AutomationEditorCard extends LitElement {
       div.heading .description {
         grid-area: description;
       }
-    `;
+
+      .page {
+        gap: 16px;
+      }
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        color: var(--primary-color);
+        font-weight: 600;
+        text-decoration: none;
+        align-self: flex-start;
+      }
+      section.ed {
+        position: relative;
+        padding: 18px 6px 6px;
+      }
+      h2.ed-title {
+        margin: 0 16px 4px;
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: normal;
+        line-height: 44px;
+      }
+      section.ed .card-content {
+        padding: 0 0 8px;
+      }
+      section.ed .card-actions {
+        padding: 8px 16px;
+        border-top: 1px solid var(--divider-color);
+        display: flex;
+        justify-content: flex-end;
+      }
+      section.ed .toggle-button {
+        top: 18px;
+        right: 16px;
+      }
+      .footer {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        padding-bottom: 24px;
+      }
+      .btn.danger {
+        background: transparent;
+        border: 1px solid var(--error-color, #b3261e);
+        color: var(--error-color, #b3261e);
+      }
+    `,
+    ];
   }
 }

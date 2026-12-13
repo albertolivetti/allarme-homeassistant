@@ -13,6 +13,7 @@ import { computeName, handleError, navigate, sortAlphabetically } from '../../he
 import { AllarmeArea, AllarmeSensor, Dictionary, EArmModes, HomeAssistant } from '../../types';
 import { exportPath, Path } from '../../common/navigation';
 import { overviewStyles } from '../overview/overview-styles';
+import { sensorTone } from '../../common/sensor-state';
 
 import './sensor-editor-card.ts';
 import './add-sensors-card.ts';
@@ -265,10 +266,7 @@ export class AlarmViewSensors extends SubscribeMixin(LitElement) {
     const stateObj = this.hass!.states[sensor.entity_id];
     if (!stateObj) return html`<span class="pill warn">${this.hass!.localize('state_badge.default.entity_not_found') || '?'}</span>`;
     const formatted = (this.hass as any).formatEntityState ? (this.hass as any).formatEntityState(stateObj) : stateObj.state;
-    let tone = 'neutral';
-    if (['unavailable', 'unknown'].includes(stateObj.state)) tone = 'warn';
-    else if (stateObj.state == 'on' || stateObj.state == 'open') tone = 'active';
-    return html`<span class="pill ${tone}">${formatted}</span>`;
+    return html`<span class="pill ${sensorTone(stateObj)}">${formatted}</span>`;
   }
 
   private behavior(sensor: AllarmeSensor): string {
@@ -459,10 +457,6 @@ export class AlarmViewSensors extends SubscribeMixin(LitElement) {
       }
       .cell:hover:not(:disabled) {
         border-color: var(--primary-color);
-      }
-      .pill.active {
-        background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.15);
-        color: var(--primary-color);
       }
     `,
   ];

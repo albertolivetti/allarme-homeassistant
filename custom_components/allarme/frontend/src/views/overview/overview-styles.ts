@@ -192,8 +192,23 @@ export const overviewStyles = css`
     border-radius: 999px;
     white-space: nowrap;
   }
-  .pill.neutral { background: var(--secondary-background-color); color: var(--primary-text-color); }
+  .pill.neutral { background: var(--secondary-background-color); color: var(--secondary-text-color); }
   .pill.warn { background: var(--al-warn-bg); color: var(--al-warn-fg); }
+  .pill.active {
+    background: color-mix(in srgb, var(--primary-color) 16%, transparent);
+    color: var(--primary-color);
+  }
+  .pill.active::before,
+  .pill.warn::before {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    margin-right: 6px;
+    vertical-align: 1px;
+  }
   .link {
     font-size: 14px;
     font-weight: 600;

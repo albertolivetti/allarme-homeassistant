@@ -9,6 +9,7 @@ import { AllarmeArea, AllarmeConfig, AllarmeSensor, Dictionary, EArmModes, HomeA
 import { navigate } from '../../helpers';
 import { exportPath } from '../../common/navigation';
 import { overviewStyles } from './overview-styles';
+import { sensorTone, isSensorActive, isSensorUnavailable, SensorTone } from '../../common/sensor-state';
 import './activity-list';
 
 const MODE_ORDER: EArmModes[] = [
@@ -127,17 +128,15 @@ export class AllarmeViewOverview extends SubscribeMixin(LitElement) {
     return Object.values(this._sensors).filter(s => s.area === areaId && s.enabled !== false);
   }
 
-  private _sensorBadge(entityId: string, bypassed: string[]): { text: string; tone: Tone | 'neutral' } {
+  private _sensorBadge(entityId: string, bypassed: string[]): { text: string; tone: Tone | SensorTone } {
     const st = this.hass.states[entityId];
     if (!st) return { text: this._t('sensor.unavailable'), tone: 'warn' };
     if (bypassed.includes(entityId)) return { text: this._t('sensor.bypassed'), tone: 'warn' };
-    const active = st.state === 'on' || st.state === 'open';
-    if (st.state === 'unavailable' || st.state === 'unknown') return { text: this._t('sensor.unavailable'), tone: 'warn' };
-    const cls = st.attributes.device_class;
-    if (cls === 'motion' || cls === 'occupancy' || cls === 'presence') {
-      return active ? { text: this._t('sensor.motion'), tone: 'neutral' } : { text: this._t('sensor.clear'), tone: 'neutral' };
-    }
-    return active ? { text: this._t('sensor.open'), tone: 'warn' } : { text: this._t('sensor.closed'), tone: 'neutral' };
+    if (isSensorUnavailable(st)) return { text: this._t('sensor.unavailable'), tone: 'warn' };
+    const tone = sensorTone(st);
+    const h = this.hass as any;
+    const text = h.formatEntityState ? h.formatEntityState(st) : this._t(isSensorActive(st) ? 'sensor.open' : 'sensor.closed');
+    return { text, tone };
   }
 
   render() {
