@@ -55,7 +55,7 @@ export class AlarmViewCodes extends SubscribeMixin(LitElement) {
 
     if (this.path.subpage == 'new_user') {
       return html`
-        <allarme-user-editor-card .hass=${this.hass} .narrow=${this.narrow}></user-editor-card>
+        <allarme-user-editor-card .hass=${this.hass} .narrow=${this.narrow}></allarme-user-editor-card>
       `;
     } else if (this.path.params.edit_user) {
       return html`
@@ -63,7 +63,7 @@ export class AlarmViewCodes extends SubscribeMixin(LitElement) {
           .hass=${this.hass}
           .narrow=${this.narrow}
           item=${this.path.params.edit_user}
-        ></user-editor-card>
+        ></allarme-user-editor-card>
       `;
     } else {
       const codesInUse = this.data.code_arm_required || this.data.code_disarm_required || this.data.code_mode_change_required;

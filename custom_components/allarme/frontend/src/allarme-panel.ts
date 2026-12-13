@@ -84,19 +84,19 @@ export class MyAlarmPanel extends LitElement {
     switch (page) {
       case 'general':
         return html`
-          <alarm-view-general .hass=${this.hass} .narrow=${this.narrow} .path=${path}></alarm-view-general>
+          <allarme-view-general .hass=${this.hass} .narrow=${this.narrow} .path=${path}></allarme-view-general>
         `;
       case 'sensors':
         return html`
-          <alarm-view-sensors .hass=${this.hass} .narrow=${this.narrow} .path=${path}></alarm-view-sensors>
+          <allarme-view-sensors .hass=${this.hass} .narrow=${this.narrow} .path=${path}></allarme-view-sensors>
         `;
       case 'codes':
         return html`
-          <alarm-view-codes .hass=${this.hass} .narrow=${this.narrow} .path=${path}></alarm-view-codes>
+          <allarme-view-codes .hass=${this.hass} .narrow=${this.narrow} .path=${path}></allarme-view-codes>
         `;
       case 'actions':
         return html`
-          <alarm-view-actions .hass=${this.hass} .narrow=${this.narrow} .path=${path}></alarm-view-actions>
+          <allarme-view-actions .hass=${this.hass} .narrow=${this.narrow} .path=${path}></allarme-view-actions>
         `;
       default:
         return html`

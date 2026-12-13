@@ -1525,13 +1525,13 @@ var e=function(a,i){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Arr
         display: block;
       }
     `;}};t([ve({attribute:!1})],Ws.prototype,"hass",void 0),t([_e()],Ws.prototype,"_params",void 0),t([ve()],Ws.prototype,"name",void 0),Ws=t([pe("allarme-edit-master-dialog")],Ws);var Xs=Object.freeze({__proto__:null,get EditMasterDialog(){return Ws;}});let Js=class extends xe(me){constructor(){super(...arguments),this.areas={},this.automations={};}hassSubscribe(){return this._fetchData(),[this.hass.connection.subscribeMessage(()=>this._fetchData(),{type:"allarme_config_updated"})];}async _fetchData(){this.hass&&(this.config=await ke(this.hass),this.areas=await Oe(this.hass),this.automations=await Ae(this.hass),this.data=cs(this.config,["trigger_time","disarm_after_trigger","ignore_blocking_sensors_after_trigger","mqtt","master"]));}firstUpdated(){(async()=>{await fe();})();}render(){var e,a,i,t,n,s,r,o,d;return this.hass&&this.config&&this.data?"mqtt_configuration"==this.path.subpage?F`
-        <allarme-mqtt-config-card .hass=${this.hass} .narrow=${this.narrow}></mqtt-config-card>
+        <allarme-mqtt-config-card .hass=${this.hass} .narrow=${this.narrow}></allarme-mqtt-config-card>
       `:this.path.params.edit_area?F`
-        <area-editor-card
+        <allarme-area-editor-card
           .hass=${this.hass}
           .narrow=${this.narrow}
           item=${this.path.params.edit_area}
-        ></area-editor-card>
+        ></allarme-area-editor-card>
       `:F`
         <ha-card header="${Sn("panels.general.title",this.hass.language)}">
           <div class="card-content">
@@ -1618,9 +1618,9 @@ var e=function(a,i){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Arr
               `:""}
         </ha-card>
 
-        <allarme-mode-card .hass=${this.hass} .narrow=${this.narrow}></alarm-mode-card>
+        <allarme-mode-card .hass=${this.hass} .narrow=${this.narrow}></allarme-mode-card>
 
-        <allarme-area-config-card .hass=${this.hass} .narrow=${this.narrow}></area-config-card>
+        <allarme-area-config-card .hass=${this.hass} .narrow=${this.narrow}></allarme-area-config-card>
       `:F``;}setupMasterClick(e){const a=e.target;ss(a,"show-dialog",{dialogTag:"allarme-edit-master-dialog",dialogImport:()=>Promise.resolve().then(function(){return Xs;}),dialogParams:{}});}async toggleEnableMaster(e){const a=e.target;let i=a.checked;if(!i){const t=Object.values(this.automations).filter(e=>e.triggers.some(e=>!e.area));if(t.length){(await new Promise(e=>{ss(a,"show-dialog",{dialogTag:"allarme-confirm-delete-dialog",dialogImport:()=>Promise.resolve().then(function(){return Fs;}),dialogParams:{title:Sn("panels.general.dialogs.disable_master.title",this.hass.language),description:Sn("panels.general.dialogs.disable_master.description",this.hass.language,"automations",String(t.length)),cancel:()=>e(!1),confirm:()=>e(!0)}});}))?!i&&t.length&&t.forEach(a=>{Se(this.hass,a.automation_id).catch(a=>us(a,e));}):(i=!0,a.checked=!0);}}this.saveData({master:Object.assign(Object.assign({},this.data.master),{enabled:i})});}saveData(e){this.hass&&this.data&&(this.data=Object.assign(Object.assign({},this.data),e),$e(this.hass,this.data).catch(e=>us(e,this.shadowRoot.querySelector("ha-card"))).then());}};Js.styles=zs,t([ve()],Js.prototype,"narrow",void 0),t([ve()],Js.prototype,"path",void 0),t([ve()],Js.prototype,"data",void 0),t([ve()],Js.prototype,"config",void 0),t([ve()],Js.prototype,"areas",void 0),t([ve()],Js.prototype,"automations",void 0),Js=t([pe("allarme-view-general")],Js);const er=(e,a)=>{const i=function(e){const a="string"==typeof e?e:e.entity_id;return String(a.split(".").shift());}(e.entity_id);if("binary_sensor"==i){if(a)return!0;const i=e.attributes.device_class;return!!i&&!!["carbon_monoxide","door","garage_door","gas","heat","lock","moisture","motion","moving","occupancy","opening","presence","safety","smoke","sound","tamper","vibration","window"].includes(i);}return!1;},ar=e=>{switch(e.attributes.device_class){case"door":case"garage_door":case"lock":case"opening":return Jn.Door;case"window":return Jn.Window;case"carbon_monoxide":case"gas":case"heat":case"moisture":case"smoke":case"safety":return Jn.Environmental;case"motion":case"moving":case"occupancy":case"presence":return Jn.Motion;case"sound":case"vibration":case"tamper":return Jn.Tamper;default:return;}},ir=e=>{const a=a=>a.filter(a=>e.includes(a));return{[Jn.Door]:{modes:a([ts.ArmedAway,ts.ArmedHome,ts.ArmedNight,ts.ArmedVacation]),always_on:!1,allow_open:!1,arm_on_close:!1,use_entry_delay:!0,use_exit_delay:!0},[Jn.Window]:{modes:a([ts.ArmedAway,ts.ArmedHome,ts.ArmedNight,ts.ArmedVacation]),always_on:!1,allow_open:!1,arm_on_close:!1,use_entry_delay:!1,use_exit_delay:!1},[Jn.Motion]:{modes:a([ts.ArmedAway,ts.ArmedVacation]),always_on:!1,allow_open:!0,arm_on_close:!1,use_entry_delay:!0,use_exit_delay:!0},[Jn.Tamper]:{modes:a([ts.ArmedAway,ts.ArmedHome,ts.ArmedNight,ts.ArmedVacation,ts.ArmedCustom]),always_on:!1,allow_open:!1,arm_on_close:!1,use_entry_delay:!1,use_exit_delay:!1},[Jn.Environmental]:{modes:a([ts.ArmedAway,ts.ArmedHome,ts.ArmedNight,ts.ArmedVacation,ts.ArmedCustom]),always_on:!0,allow_open:!1,arm_on_close:!1,use_entry_delay:!1,use_exit_delay:!1}};};const tr=(e,a,i=!1)=>{const t=Object.values(e.states).filter(e=>er(e,i)).filter(e=>!a.includes(e.entity_id)).map(e=>Object({id:e.entity_id,name:os(e),icon:nr(e)}));return t.sort(bs),t;},nr=(e,a)=>{const i="off"===a;switch(null==e?void 0:e.attributes.device_class){case"battery":return i?Mn:"M16,20H8V6H16M16.67,4H15V2H9V4H7.33A1.33,1.33 0 0,0 6,5.33V20.67C6,21.4 6.6,22 7.33,22H16.67A1.33,1.33 0 0,0 18,20.67V5.33C18,4.6 17.4,4 16.67,4Z";case"battery_charging":return i?Mn:"M16.67,4H15V2H9V4H7.33A1.33,1.33 0 0,0 6,5.33V20.66C6,21.4 6.6,22 7.33,22H16.66C17.4,22 18,21.4 18,20.67V5.33C18,4.6 17.4,4 16.67,4M11,20V14.5H9L13,7V12.5H15";case"cold":return i?Kn:"M20.79,13.95L18.46,14.57L16.46,13.44V10.56L18.46,9.43L20.79,10.05L21.31,8.12L19.54,7.65L20,5.88L18.07,5.36L17.45,7.69L15.45,8.82L13,7.38V5.12L14.71,3.41L13.29,2L12,3.29L10.71,2L9.29,3.41L11,5.12V7.38L8.5,8.82L6.5,7.69L5.92,5.36L4,5.88L4.47,7.65L2.7,8.12L3.22,10.05L5.55,9.43L7.55,10.56V13.45L5.55,14.58L3.22,13.96L2.7,15.89L4.47,16.36L4,18.12L5.93,18.64L6.55,16.31L8.55,15.18L11,16.62V18.88L9.29,20.59L10.71,22L12,20.71L13.29,22L14.7,20.59L13,18.88V16.62L15.5,15.17L17.5,16.3L18.12,18.63L20,18.12L19.53,16.35L21.3,15.88L20.79,13.95M9.5,10.56L12,9.11L14.5,10.56V13.44L12,14.89L9.5,13.44V10.56Z";case"connectivity":return i?"M13,19H14A1,1 0 0,1 15,20H15.73L13,17.27V19M22,20V21.18L20.82,20H22M21,22.72L19.73,24L17.73,22H15A1,1 0 0,1 14,23H10A1,1 0 0,1 9,22H2V20H9A1,1 0 0,1 10,19H11V17H4A1,1 0 0,1 3,16V12A1,1 0 0,1 4,11H6.73L4.73,9H4A1,1 0 0,1 3,8V7.27L1,5.27L2.28,4L21,22.72M4,3H20A1,1 0 0,1 21,4V8A1,1 0 0,1 20,9H9.82L7,6.18V5H5.82L3.84,3C3.89,3 3.94,3 4,3M20,11A1,1 0 0,1 21,12V16A1,1 0 0,1 20,17H17.82L11.82,11H20M9,7H10V5H9V7M9,15H10V14.27L9,13.27V15M5,13V15H7V13H5Z":"M13,19H14A1,1 0 0,1 15,20H22V22H15A1,1 0 0,1 14,23H10A1,1 0 0,1 9,22H2V20H9A1,1 0 0,1 10,19H11V17H4A1,1 0 0,1 3,16V12A1,1 0 0,1 4,11H20A1,1 0 0,1 21,12V16A1,1 0 0,1 20,17H13V19M4,3H20A1,1 0 0,1 21,4V8A1,1 0 0,1 20,9H4A1,1 0 0,1 3,8V4A1,1 0 0,1 4,3M9,7H10V5H9V7M9,15H10V13H9V15M5,5V7H7V5H5M5,13V15H7V13H5Z";case"door":return i?Dn:qn;case"garage_door":return i?"M19,20H17V11H7V20H5V9L12,5L19,9V20M8,12H16V14H8V12M8,15H16V17H8V15M16,18V20H8V18H16Z":"M19,20H17V11H7V20H5V9L12,5L19,9V20M8,12H16V14H8V12Z";case"power":case"plug":return i?Gn:Un;case"gas":case"problem":case"safety":case"tamper":return i?xn:On;case"smoke":return i?xn:"M17 19V22H15V19C15 17.9 14.1 17 13 17H10C7.2 17 5 14.8 5 12C5 10.8 5.4 9.8 6.1 8.9C3.8 8.5 2 6.4 2 4C2 3.3 2.2 2.6 2.4 2H4.8C4.3 2.5 4 3.2 4 4C4 5.7 5.3 7 7 7H10V9C8.3 9 7 10.3 7 12S8.3 15 10 15H13C15.2 15 17 16.8 17 19M17.9 8.9C20.2 8.5 22 6.4 22 4C22 3.3 21.8 2.6 21.6 2H19.2C19.7 2.5 20 3.2 20 4C20 5.7 18.7 7 17 7H15.8C15.9 7.3 16 7.6 16 8C16 9.7 14.7 11 13 11V13C15.8 13 18 15.2 18 18V22H20V18C20 15.3 18.5 13 16.2 11.8C17.1 11.1 17.7 10.1 17.9 8.9Z";case"heat":return i?Kn:Pn;case"light":return i?"M12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,15.31L23.31,12L20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31Z":"M12,8A4,4 0 0,0 8,12A4,4 0 0,0 12,16A4,4 0 0,0 16,12A4,4 0 0,0 12,8M12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31L23.31,12L20,8.69Z";case"lock":return i?In:Rn;case"moisture":return i?"M20.84 22.73L16.29 18.18C15.2 19.3 13.69 20 12 20C8.69 20 6 17.31 6 14C6 12.67 6.67 11.03 7.55 9.44L1.11 3L2.39 1.73L22.11 21.46L20.84 22.73M18 14C18 10 12 3.25 12 3.25S10.84 4.55 9.55 6.35L17.95 14.75C18 14.5 18 14.25 18 14Z":"M12,20A6,6 0 0,1 6,14C6,10 12,3.25 12,3.25C12,3.25 18,10 18,14A6,6 0 0,1 12,20Z";case"motion":return i?"M14.12,10H19V8.2H15.38L13.38,4.87C13.08,4.37 12.54,4.03 11.92,4.03C11.74,4.03 11.58,4.06 11.42,4.11L6,5.8V11H7.8V7.33L9.91,6.67L6,22H7.8L10.67,13.89L13,17V22H14.8V15.59L12.31,11.05L13.04,8.18M14,3.8C15,3.8 15.8,3 15.8,2C15.8,1 15,0.2 14,0.2C13,0.2 12.2,1 12.2,2C12.2,3 13,3.8 14,3.8Z":"M13.5,5.5C14.59,5.5 15.5,4.58 15.5,3.5C15.5,2.38 14.59,1.5 13.5,1.5C12.39,1.5 11.5,2.38 11.5,3.5C11.5,4.58 12.39,5.5 13.5,5.5M9.89,19.38L10.89,15L13,17V23H15V15.5L12.89,13.5L13.5,10.5C14.79,12 16.79,13 19,13V11C17.09,11 15.5,10 14.69,8.58L13.69,7C13.29,6.38 12.69,6 12,6C11.69,6 11.5,6.08 11.19,6.08L6,8.28V13H8V9.58L9.79,8.88L8.19,17L3.29,16L2.89,18L9.89,19.38Z";case"occupancy":case"presence":return i?Vn:Bn;case"opening":return i?"M3,3V21H21V3":"M3,3H21V21H3V3M5,5V19H19V5H5Z";case"running":return i?"M18,18H6V6H18V18Z":"M8,5.14V19.14L19,12.14L8,5.14Z";case"sound":return i?"M4.27 3L3 4.27L12 13.27V13.55C11.41 13.21 10.73 13 10 13C7.79 13 6 14.79 6 17S7.79 21 10 21 14 19.21 14 17V15.27L19.73 21L21 19.73L4.27 3M14 7H18V3H12V8.18L14 10.18Z":"M12 3V13.55C11.41 13.21 10.73 13 10 13C7.79 13 6 14.79 6 17S7.79 21 10 21 14 19.21 14 17V7H18V3H12Z";case"update":return i?"M5.12,5H18.87L17.93,4H5.93L5.12,5M20.54,5.23C20.83,5.57 21,6 21,6.5V19A2,2 0 0,1 19,21H5A2,2 0 0,1 3,19V6.5C3,6 3.17,5.57 3.46,5.23L4.84,3.55C5.12,3.21 5.53,3 6,3H18C18.47,3 18.88,3.21 19.15,3.55L20.54,5.23M6,18H12V15H6V18Z":"M20.54,5.23C20.83,5.57 21,6 21,6.5V19A2,2 0 0,1 19,21H5A2,2 0 0,1 3,19V6.5C3,6 3.17,5.57 3.46,5.23L4.84,3.55C5.12,3.21 5.53,3 6,3H18C18.47,3 18.88,3.21 19.15,3.55L20.54,5.23M5.12,5H18.87L17.93,4H5.93L5.12,5M12,9.5L6.5,15H10V17H14V15H17.5L12,9.5Z";case"vibration":return i?Hn:Fn;case"window":return i?Zn:Qn;default:return i?"M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z":"M10,17L5,12L6.41,10.58L10,14.17L17.59,6.58L19,8M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z";}};let sr=class extends me{async showDialog(e){this._params=e,await this.updateComplete;}async closeDialog(){this._params=void 0;}render(){return this._params?F`
       <ha-dialog
         open
@@ -2268,15 +2268,15 @@ var e=function(a,i){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Arr
           .hass=${this.hass}
           .narrow=${this.narrow}
           .item=${this.path.params.edit}
-        ></sensor-editor-card>
+        ></allarme-sensor-editor-card>
       `;{const i=null===(e=this.path.filter)||void 0===e?void 0:e.area,t=null===(a=this.path.filter)||void 0===a?void 0:a.mode;return F`
         <allarme-sensors-overview-card
           .hass=${this.hass}
           .narrow=${this.narrow}
           .selectedArea=${i}
           .selectedMode=${t}
-        ></sensors-overview-card>
-        <allarme-add-sensors-card .hass=${this.hass} .narrow=${this.narrow}></add-sensors-card>
+        ></allarme-sensors-overview-card>
+        <allarme-add-sensors-card .hass=${this.hass} .narrow=${this.narrow}></allarme-add-sensors-card>
       `;}}};t([ve()],_r.prototype,"hass",void 0),t([ve()],_r.prototype,"narrow",void 0),t([ve()],_r.prototype,"path",void 0),_r=t([pe("allarme-view-sensors")],_r);let br=class extends me{constructor(){super(...arguments),this.data={can_arm:!0,can_disarm:!0,is_override_code:!1},this.repeatCode="",this.areas={};}async firstUpdated(){if(this.users=await ze(this.hass),this.areas=await Oe(this.hass),this.item){const e=this.users[this.item];this.data=ms(e,"code","code_format","code_length");}this.data=Object.assign(Object.assign({},this.data),{area_limit:(this.data.area_limit||[]).filter(e=>Object.keys(this.areas).includes(e))}),(this.data.area_limit||[]).length||(this.data=Object.assign(Object.assign({},this.data),{area_limit:Object.keys(this.areas)}));}render(){var e;return this.users?F`
       <ha-card>
         <div class="card-header">
@@ -2451,13 +2451,13 @@ var e=function(a,i){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Arr
         cursor: pointer;
       }
     `;}};t([ve()],br.prototype,"hass",void 0),t([ve()],br.prototype,"narrow",void 0),t([ve()],br.prototype,"item",void 0),t([ve()],br.prototype,"data",void 0),t([ve()],br.prototype,"repeatCode",void 0),br=t([pe("allarme-user-editor-card")],br);let fr=class extends xe(me){constructor(){super(...arguments),this.users={};}hassSubscribe(){return this._fetchData(),[this.hass.connection.subscribeMessage(()=>this._fetchData(),{type:"allarme_config_updated"})];}async _fetchData(){if(!this.hass)return;const e=await ke(this.hass);this.data=cs(e,["code_arm_required","code_disarm_required","code_mode_change_required","code_format"]);const a=await ze(this.hass);this.users=a;}render(){if(!this.hass||!this.data)return F``;if("new_user"==this.path.subpage)return F`
-        <allarme-user-editor-card .hass=${this.hass} .narrow=${this.narrow}></user-editor-card>
+        <allarme-user-editor-card .hass=${this.hass} .narrow=${this.narrow}></allarme-user-editor-card>
       `;if(this.path.params.edit_user)return F`
         <allarme-user-editor-card
           .hass=${this.hass}
           .narrow=${this.narrow}
           item=${this.path.params.edit_user}
-        ></user-editor-card>
+        ></allarme-user-editor-card>
       `;{const e=this.data.code_arm_required||this.data.code_disarm_required||this.data.code_mode_change_required;return F`
         <ha-card header="${Sn("panels.codes.title",this.hass.language)}">
           <div class="card-content">${Sn("panels.codes.cards.codes.description",this.hass.language)}</div>
@@ -3209,13 +3209,13 @@ var e=function(a,i){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Arr
         grid-area: description;
       }
     `;}};t([ve({attribute:!1})],Ir.prototype,"hass",void 0),t([ve()],Ir.prototype,"narrow",void 0),t([ve()],Ir.prototype,"config",void 0),t([ve()],Ir.prototype,"item",void 0),t([ve()],Ir.prototype,"areas",void 0),t([ve()],Ir.prototype,"allarmeConfig",void 0),t([ve()],Ir.prototype,"viewMode",void 0),t([ve()],Ir.prototype,"errors",void 0),Ir=t([pe("allarme-automation-editor-card")],Ir);const Rr="no_area";let Ur=class extends xe(me){constructor(){super(...arguments),this.areas={},this.getAreaForAutomation=e=>{if(!this.config)return;const a=Ar(this.areas,this.config);let i=e.triggers[0].area;return hs(i)&&a.includes(i)?i:void 0;};}hassSubscribe(){return this._fetchData(),[this.hass.connection.subscribeMessage(()=>this._fetchData(),{type:"allarme_config_updated"})];}async _fetchData(){if(!this.hass)return;const e=await Ae(this.hass);this.automations=Object.values(e),this.areas=await Oe(this.hass),this.config=await ke(this.hass);}firstUpdated(){var e;this.path.filter&&(this.selectedArea=null===(e=this.path.filter)||void 0===e?void 0:e.area),(async()=>{await fe();})();}render(){if(!this.hass||!this.automations||!this.config)return F``;if("new_notification"==this.path.subpage)return F`
-        <allarme-notification-editor-card .hass=${this.hass} .narrow=${this.narrow}></notification-editor-card>
+        <allarme-notification-editor-card .hass=${this.hass} .narrow=${this.narrow}></allarme-notification-editor-card>
       `;if(this.path.params.edit_notification){const e=this.automations.find(e=>e.automation_id==this.path.params.edit_notification&&e.type==is.Notification);return F`
-        <allarme-notification-editor-card .hass=${this.hass} .narrow=${this.narrow} .item=${e}></notification-editor-card>
+        <allarme-notification-editor-card .hass=${this.hass} .narrow=${this.narrow} .item=${e}></allarme-notification-editor-card>
       `;}if("new_action"==this.path.subpage)return F`
-        <allarme-automation-editor-card .hass=${this.hass} .narrow=${this.narrow}></automation-editor-card>
+        <allarme-automation-editor-card .hass=${this.hass} .narrow=${this.narrow}></allarme-automation-editor-card>
       `;if(this.path.params.edit_action){const e=this.automations.find(e=>e.automation_id==this.path.params.edit_action&&e.type==is.Action);return F`
-        <allarme-automation-editor-card .hass=${this.hass} .narrow=${this.narrow} .item=${e}></automation-editor-card>
+        <allarme-automation-editor-card .hass=${this.hass} .narrow=${this.narrow} .item=${e}></allarme-automation-editor-card>
       `;}{const e=()=>F`
         <paper-tooltip animation-delay="0">
           ${Sn("panels.actions.cards.notifications.table.no_area_warning",this.hass.language)}
@@ -3308,13 +3308,13 @@ var e=function(a,i){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Arr
         ${this.getView(e)}
       </div>
     `;}getView(e){switch(e.page){case"general":return F`
-          <alarm-view-general .hass=${this.hass} .narrow=${this.narrow} .path=${e}></alarm-view-general>
+          <allarme-view-general .hass=${this.hass} .narrow=${this.narrow} .path=${e}></allarme-view-general>
         `;case"sensors":return F`
-          <alarm-view-sensors .hass=${this.hass} .narrow=${this.narrow} .path=${e}></alarm-view-sensors>
+          <allarme-view-sensors .hass=${this.hass} .narrow=${this.narrow} .path=${e}></allarme-view-sensors>
         `;case"codes":return F`
-          <alarm-view-codes .hass=${this.hass} .narrow=${this.narrow} .path=${e}></alarm-view-codes>
+          <allarme-view-codes .hass=${this.hass} .narrow=${this.narrow} .path=${e}></allarme-view-codes>
         `;case"actions":return F`
-          <alarm-view-actions .hass=${this.hass} .narrow=${this.narrow} .path=${e}></alarm-view-actions>
+          <allarme-view-actions .hass=${this.hass} .narrow=${this.narrow} .path=${e}></allarme-view-actions>
         `;default:return F`
           <ha-card header="Page not found">
             <div class="card-content">

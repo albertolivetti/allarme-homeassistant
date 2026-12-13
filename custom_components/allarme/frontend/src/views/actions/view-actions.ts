@@ -76,25 +76,25 @@ export class AlarmViewActions extends SubscribeMixin(LitElement) {
 
     if (this.path.subpage == 'new_notification') {
       return html`
-        <allarme-notification-editor-card .hass=${this.hass} .narrow=${this.narrow}></notification-editor-card>
+        <allarme-notification-editor-card .hass=${this.hass} .narrow=${this.narrow}></allarme-notification-editor-card>
       `;
     } else if (this.path.params.edit_notification) {
       const config = this.automations.find(
         e => e.automation_id == this.path.params.edit_notification && e.type == EAutomationTypes.Notification
       );
       return html`
-        <allarme-notification-editor-card .hass=${this.hass} .narrow=${this.narrow} .item=${config}></notification-editor-card>
+        <allarme-notification-editor-card .hass=${this.hass} .narrow=${this.narrow} .item=${config}></allarme-notification-editor-card>
       `;
     } else if (this.path.subpage == 'new_action') {
       return html`
-        <allarme-automation-editor-card .hass=${this.hass} .narrow=${this.narrow}></automation-editor-card>
+        <allarme-automation-editor-card .hass=${this.hass} .narrow=${this.narrow}></allarme-automation-editor-card>
       `;
     } else if (this.path.params.edit_action) {
       const config = this.automations.find(
         e => e.automation_id == this.path.params.edit_action && e.type == EAutomationTypes.Action
       );
       return html`
-        <allarme-automation-editor-card .hass=${this.hass} .narrow=${this.narrow} .item=${config}></automation-editor-card>
+        <allarme-automation-editor-card .hass=${this.hass} .narrow=${this.narrow} .item=${config}></allarme-automation-editor-card>
       `;
     } else {
       const warningTooltip = () => html`

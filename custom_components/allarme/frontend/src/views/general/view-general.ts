@@ -56,16 +56,16 @@ export class AlarmViewGeneral extends SubscribeMixin(LitElement) {
 
     if (this.path.subpage == 'mqtt_configuration') {
       return html`
-        <allarme-mqtt-config-card .hass=${this.hass} .narrow=${this.narrow}></mqtt-config-card>
+        <allarme-mqtt-config-card .hass=${this.hass} .narrow=${this.narrow}></allarme-mqtt-config-card>
       `;
     }
     if (this.path.params.edit_area) {
       return html`
-        <area-editor-card
+        <allarme-area-editor-card
           .hass=${this.hass}
           .narrow=${this.narrow}
           item=${this.path.params.edit_area}
-        ></area-editor-card>
+        ></allarme-area-editor-card>
       `;
     } else {
       return html`
@@ -167,9 +167,9 @@ export class AlarmViewGeneral extends SubscribeMixin(LitElement) {
           : ''}
         </ha-card>
 
-        <allarme-mode-card .hass=${this.hass} .narrow=${this.narrow}></alarm-mode-card>
+        <allarme-mode-card .hass=${this.hass} .narrow=${this.narrow}></allarme-mode-card>
 
-        <allarme-area-config-card .hass=${this.hass} .narrow=${this.narrow}></area-config-card>
+        <allarme-area-config-card .hass=${this.hass} .narrow=${this.narrow}></allarme-area-config-card>
       `;
     }
   }

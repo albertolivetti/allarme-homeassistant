@@ -42,7 +42,7 @@ export class AlarmViewSensors extends LitElement {
           .hass=${this.hass}
           .narrow=${this.narrow}
           .item=${this.path.params.edit}
-        ></sensor-editor-card>
+        ></allarme-sensor-editor-card>
       `;
     } else {
       const selectedArea = this.path.filter?.area;
@@ -54,8 +54,8 @@ export class AlarmViewSensors extends LitElement {
           .narrow=${this.narrow}
           .selectedArea=${selectedArea}
           .selectedMode=${selectedMode}
-        ></sensors-overview-card>
-        <allarme-add-sensors-card .hass=${this.hass} .narrow=${this.narrow}></add-sensors-card>
+        ></allarme-sensors-overview-card>
+        <allarme-add-sensors-card .hass=${this.hass} .narrow=${this.narrow}></allarme-add-sensors-card>
       `;
     }
   }
