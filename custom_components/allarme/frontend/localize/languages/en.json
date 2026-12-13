@@ -728,6 +728,40 @@
           "description": "Publish the state and accept commands over MQTT, for example from a keypad."
         }
       }
+    },
+    "sensors_table": {
+      "description": "Each sensor belongs to an area. For each one, choose in which modes of that area it triggers the alarm.",
+      "add": "Add sensor",
+      "filter_area": "Filter by area",
+      "all_areas": "All areas · {count}",
+      "only_mode": "Only mode {mode}",
+      "no_area": "No area",
+      "no_area_hint": "Assign an area to these sensors, otherwise they will not trigger the alarm.",
+      "summary": "{count} sensors · enabled modes: {modes}",
+      "columns": {
+        "sensor": "Sensor",
+        "state": "State",
+        "behavior": "Behavior",
+        "enabled": "In use"
+      },
+      "none_in_mode": "No sensors in this mode.",
+      "na": "n/a",
+      "na_title": "Mode not enabled in this area",
+      "cell_label": "{name} in mode {mode}",
+      "enabled_label": "{name} in use",
+      "always_on": "Always on: triggers in every mode",
+      "legend": "\"n/a\": that mode is off for the area (turn it on in Areas and modes). Tap a sensor name for entry delay, auto bypass, \"always on\" and groups.",
+      "behavior": {
+        "disabled": "Not in use",
+        "always_on": "Always on, even when disarmed",
+        "immediate": "Immediate",
+        "entry_delay": "Entry delay",
+        "entry_delay_s": "Entry delay {n} s",
+        "auto_bypass": "auto bypass",
+        "allow_open": "may stay open when arming",
+        "arm_on_close": "arm on close",
+        "trigger_unavailable": "triggers when unavailable"
+      }
     }
   },
   "menu": {

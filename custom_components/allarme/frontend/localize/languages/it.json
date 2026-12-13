@@ -728,6 +728,40 @@
           "description": "Pubblica lo stato e accetta comandi via MQTT, per esempio da un tastierino."
         }
       }
+    },
+    "sensors_table": {
+      "description": "Ogni sensore appartiene a un'area. Per ognuno scegli in quali modalità di quell'area fa scattare l'allarme.",
+      "add": "Aggiungi sensore",
+      "filter_area": "Filtra per area",
+      "all_areas": "Tutte le aree · {count}",
+      "only_mode": "Solo modalità {mode}",
+      "no_area": "Senza area",
+      "no_area_hint": "Assegna un'area a questi sensori, altrimenti non fanno scattare l'allarme.",
+      "summary": "{count} sensori · modalità attive: {modes}",
+      "columns": {
+        "sensor": "Sensore",
+        "state": "Stato",
+        "behavior": "Comportamento",
+        "enabled": "In uso"
+      },
+      "none_in_mode": "Nessun sensore in questa modalità.",
+      "na": "n.d.",
+      "na_title": "Modalità non attiva in quest'area",
+      "cell_label": "{name} in modalità {mode}",
+      "enabled_label": "{name} in uso",
+      "always_on": "Sempre attivo: scatta in tutte le modalità",
+      "legend": "«n.d.»: quella modalità è spenta per l'area (si accende in Aree e modalità). Tocca il nome di un sensore per ritardo d'ingresso, esclusione automatica, «sempre attivo» e gruppi.",
+      "behavior": {
+        "disabled": "Non in uso",
+        "always_on": "Sempre attivo, anche disarmato",
+        "immediate": "Immediato",
+        "entry_delay": "Ritardo d'ingresso",
+        "entry_delay_s": "Ritardo d'ingresso {n} s",
+        "auto_bypass": "esclusione automatica",
+        "allow_open": "può restare aperto all'armo",
+        "arm_on_close": "arma alla chiusura",
+        "trigger_unavailable": "scatta se non disponibile"
+      }
     }
   },
   "menu": {
