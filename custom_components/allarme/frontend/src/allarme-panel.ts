@@ -7,6 +7,8 @@ import './views/general/view-general.ts';
 import './views/sensors/view-sensors.ts';
 import './views/codes/view-codes.ts';
 import './views/actions/view-actions.ts';
+import './views/overview/view-overview';
+import './views/log/view-log';
 
 import { commonStyle } from './styles';
 import { VERSION } from './const';
@@ -16,12 +18,15 @@ import { localize } from '../localize/localize';
 import { exportPath, getPath, Path } from './common/navigation';
 import { navigate } from './helpers';
 
-enum EMenuItems {
-  General = 'general',
-  Sensors = 'sensors',
-  Codes = 'codes',
-  Actions = 'actions'
-}
+// Menu of the panel; 'general' is "Aree e modalità" (kept as path for existing links)
+const MENU: { page: string; icon: string }[] = [
+  { page: 'overview', icon: 'mdi:view-dashboard-outline' },
+  { page: 'general', icon: 'mdi:floor-plan' },
+  { page: 'sensors', icon: 'mdi:motion-sensor' },
+  { page: 'codes', icon: 'mdi:account-key-outline' },
+  { page: 'actions', icon: 'mdi:bell-outline' },
+  { page: 'log', icon: 'mdi:history' },
+];
 
 @customElement('allarme-panel')
 export class MyAlarmPanel extends LitElement {
@@ -62,18 +67,26 @@ export class MyAlarmPanel extends LitElement {
           </div>
         </div>
 
-        <ha-tab-group
-          @wa-tab-show=${this.handlePageSelected}
-        >
-          ${Object.values(EMenuItems).map(e => html`
-            <ha-tab-group-tab slot="nav" panel="${e}" .active=${path.page === e}>
-              ${localize(`panels.${e}.title`, this.hass.language)}
-            </ha-tab-group-tab>
-          `)}
-        </ha-tab-group>
       </div>
-      <div class="view">
-        ${this.getView(path)}
+      <div class="layout">
+        <nav class="menu" aria-label=${localize('menu.label', this.hass.language)}>
+          ${MENU.map(
+            item => html`
+              <a
+                href="/allarme/${item.page}"
+                class=${path.page === item.page ? 'active' : ''}
+                aria-current=${path.page === item.page ? 'page' : 'false'}
+                @click=${(ev: Event) => this.handleMenuClick(ev, item.page)}
+              >
+                <ha-icon icon=${item.icon}></ha-icon>
+                <span>${localize(`menu.${item.page}`, this.hass.language)}</span>
+              </a>
+            `
+          )}
+        </nav>
+        <div class="view">
+          ${this.getView(path)}
+        </div>
       </div>
     `;
   }
@@ -82,6 +95,14 @@ export class MyAlarmPanel extends LitElement {
     const page = path.page;
 
     switch (page) {
+      case 'overview':
+        return html`
+          <allarme-view-overview .hass=${this.hass} .narrow=${this.narrow}></allarme-view-overview>
+        `;
+      case 'log':
+        return html`
+          <allarme-view-log .hass=${this.hass} .narrow=${this.narrow}></allarme-view-log>
+        `;
       case 'general':
         return html`
           <allarme-view-general .hass=${this.hass} .narrow=${this.narrow} .path=${path}></allarme-view-general>
@@ -109,14 +130,13 @@ export class MyAlarmPanel extends LitElement {
     }
   }
 
-  handlePageSelected(ev: CustomEvent) {
-    const newPage = ev.detail.name;
-    if (newPage !== getPath().page) {
-      navigate(this, exportPath(newPage));
+  handleMenuClick(ev: Event, page: string) {
+    ev.preventDefault();
+    if (page !== getPath().page) {
+      navigate(this, exportPath(page));
       this.requestUpdate();
-    } else {
-      scrollTo(0, 0);
     }
+    scrollTo(0, 0);
   }
 
   static get styles(): CSSResultGroup {
@@ -144,24 +164,85 @@ export class MyAlarmPanel extends LitElement {
         line-height: 20px;
         flex-grow: 1;
       }
-      ha-tab-group {
-        margin-left: max(env(safe-area-inset-left), 24px);
-        margin-right: max(env(safe-area-inset-right), 24px);
-        --ha-tab-active-text-color: var(--app-header-text-color, white);
-        --ha-tab-indicator-color: var(--app-header-text-color, white);
-        --ha-tab-track-color: transparent;
+      .layout {
+        display: flex;
+        gap: 24px;
+        padding: 24px;
+        max-width: 1360px;
+        margin: 0 auto;
+        box-sizing: border-box;
+        align-items: flex-start;
+      }
+      .menu {
+        flex: none;
+        width: 220px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        position: sticky;
+        top: 16px;
+      }
+      .menu a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 10px;
+        color: var(--primary-text-color);
+        text-decoration: none;
+        font-size: 14px;
+        --mdc-icon-size: 20px;
+      }
+      .menu a ha-icon {
+        color: var(--secondary-text-color);
+      }
+      .menu a:hover {
+        background: var(--secondary-background-color);
+      }
+      .menu a.active {
+        background: rgba(var(--rgb-primary-color, 11, 107, 184), 0.12);
+        color: var(--primary-color);
+        font-weight: 600;
+      }
+      .menu a.active ha-icon {
+        color: var(--primary-color);
+      }
+      .menu a:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
       }
       .view {
-        height: calc(100vh - 112px);
+        flex: 1;
+        min-width: 0;
         display: flex;
-        justify-content: center;
+        flex-direction: column;
+        gap: 16px;
+        padding-bottom: 24px;
       }
-      .view > * {
-        width: 600px;
-        max-width: 600px;
+      /* Pages not yet redesigned keep their single column */
+      .view > :not(allarme-view-overview):not(allarme-view-log) {
+        max-width: 720px;
+        width: 100%;
       }
-      .view > *:last-child {
-        margin-bottom: 20px;
+      @media (max-width: 870px) {
+        .layout {
+          flex-direction: column;
+          padding: 12px;
+          gap: 12px;
+        }
+        .menu {
+          position: static;
+          width: 100%;
+          flex-direction: row;
+          overflow-x: auto;
+          gap: 6px;
+          scrollbar-width: none;
+        }
+        .menu a {
+          flex: none;
+          white-space: nowrap;
+        }
       }
       .version {
         font-size: 14px;

@@ -607,6 +607,69 @@
           }
         }
       }
+    },
+    "overview": {
+      "loading": "Loading…",
+      "area": "Area {name}",
+      "disarm": "Disarm",
+      "disarm_area": "Disarm {name}",
+      "arm_mode": "Arm {mode}",
+      "mode_info": "{count} sensors · exit {exit} s",
+      "area_sensors": "Sensors of {name} ({count})",
+      "blocked": "Cannot arm \"{mode}\": {sensors}",
+      "arming_wait": "Arming \"{mode}\"…",
+      "arm_bypass_one": "Arm and bypass it",
+      "arm_bypass_many": "Arm and bypass them",
+      "cancel": "Cancel",
+      "code": "Code",
+      "confirm": "Confirm",
+      "recent_activity": "Recent activity",
+      "state": {
+        "disarmed": "Disarmed",
+        "armed": "Armed {mode}",
+        "arming": "Arming",
+        "pending": "Entry delay",
+        "triggered": "Triggered",
+        "unavailable": "Unavailable"
+      },
+      "sensor": {
+        "open": "Open",
+        "closed": "Closed",
+        "motion": "Motion",
+        "clear": "Clear",
+        "bypassed": "Bypassed",
+        "unavailable": "Unavailable"
+      },
+      "all": {
+        "title": "All areas",
+        "short": "All",
+        "disarmed": "All disarmed",
+        "armed": "All armed",
+        "partial": "Partly armed",
+        "arm_away": "Arm all Away",
+        "disarm": "Disarm all"
+      },
+      "log": {
+        "disarmed": "Disarmed",
+        "armed": "Armed {mode}",
+        "arming": "Arming started",
+        "pending": "Entry detected",
+        "triggered": "Alarm triggered",
+        "empty": "No events in the last {hours} hours."
+      }
+    },
+    "log": {
+      "title": "Event log",
+      "description": "State changes of the areas in the last 7 days, from the Home Assistant logbook."
     }
+  },
+  "menu": {
+    "label": "Sections",
+    "overview": "Overview",
+    "general": "Areas and modes",
+    "sensors": "Sensors",
+    "codes": "Users and codes",
+    "actions": "Notifications and actions",
+    "log": "Event log"
   }
 }

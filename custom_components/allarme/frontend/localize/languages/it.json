@@ -607,6 +607,69 @@
           }
         }
       }
+    },
+    "overview": {
+      "loading": "Caricamento…",
+      "area": "Area {name}",
+      "disarm": "Disarma",
+      "disarm_area": "Disarma {name}",
+      "arm_mode": "Arma {mode}",
+      "mode_info": "{count} sensori · uscita {exit} s",
+      "area_sensors": "Sensori dell'area {name} ({count})",
+      "blocked": "Non posso armare «{mode}»: {sensors}",
+      "arming_wait": "Attivazione «{mode}» in corso…",
+      "arm_bypass_one": "Arma escludendolo",
+      "arm_bypass_many": "Arma escludendoli",
+      "cancel": "Annulla",
+      "code": "Codice",
+      "confirm": "Conferma",
+      "recent_activity": "Attività recente",
+      "state": {
+        "disarmed": "Disarmato",
+        "armed": "Armato {mode}",
+        "arming": "In attivazione",
+        "pending": "Ingresso in corso",
+        "triggered": "Allarme scattato",
+        "unavailable": "Non disponibile"
+      },
+      "sensor": {
+        "open": "Aperto",
+        "closed": "Chiuso",
+        "motion": "Movimento",
+        "clear": "Libero",
+        "bypassed": "Escluso",
+        "unavailable": "Non disponibile"
+      },
+      "all": {
+        "title": "Tutte le aree",
+        "short": "Tutte",
+        "disarmed": "Tutto disarmato",
+        "armed": "Tutto armato",
+        "partial": "Armato in parte",
+        "arm_away": "Arma tutto Fuori",
+        "disarm": "Disarma tutto"
+      },
+      "log": {
+        "disarmed": "Disarmato",
+        "armed": "Armato {mode}",
+        "arming": "Attivazione iniziata",
+        "pending": "Ingresso rilevato",
+        "triggered": "Allarme scattato",
+        "empty": "Nessun evento nelle ultime {hours} ore."
+      }
+    },
+    "log": {
+      "title": "Registro eventi",
+      "description": "Cambi di stato delle aree negli ultimi 7 giorni, dal registro di Home Assistant."
     }
+  },
+  "menu": {
+    "label": "Sezioni",
+    "overview": "Panoramica",
+    "general": "Aree e modalità",
+    "sensors": "Sensori",
+    "codes": "Utenti e codici",
+    "actions": "Notifiche e azioni",
+    "log": "Registro eventi"
   }
 }

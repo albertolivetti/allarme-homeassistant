@@ -138,3 +138,8 @@ export const applyAlarmoImport = (
     area_names,
     ...(master_name ? { master_name } : {}),
   });
+
+export const fetchAlarmEntities = (hass: HomeAssistant): Promise<{ entity_id: string; area_id: string | number }[]> =>
+  hass.callWS({
+    type: 'allarme/entities',
+  });
