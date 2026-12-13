@@ -3,6 +3,7 @@ import { property, customElement, state } from 'lit/decorators.js';
 import { mdiClose } from '@mdi/js';
 import { HomeAssistant } from '../types';
 import { localize } from '../../localize/localize';
+import { allarmeDialogStyles } from './dialog-styles';
 import { AlarmoImportPreview, applyAlarmoImport, fetchAlarmoImportPreview } from '../data/websockets';
 
 const KNOWN_ERRORS = ['not_found', 'unreadable', 'unsupported_version', 'no_areas'];
@@ -69,18 +70,21 @@ export class ImportAlarmoDialog extends LitElement {
           ></ha-icon-button>
           <div slot="title">${this._t('title')}</div>
         </ha-dialog-header>
-        <div class="wrapper">${this._renderBody()}</div>
+        <div class="body wrapper">${this._renderBody()}</div>
         <ha-dialog-footer slot="footer">
-          <ha-button appearance="plain" slot="secondaryAction" @click=${this.closeDialog} ?disabled=${this._busy}>
-            ${this.hass.localize('ui.common.cancel')}
-          </ha-button>
-          ${this._preview && this._done === undefined
-            ? html`
-                <ha-button slot="primaryAction" @click=${this._import} ?disabled=${this._busy || !this._valid()}>
-                  ${this._busy ? this._t('importing') : this._t('import')}
-                </ha-button>
-              `
-            : nothing}
+          <div class="actions" slot="primaryAction">
+            <span class="grow"></span>
+            <button class="btn" @click=${this.closeDialog} ?disabled=${this._busy}>
+              ${this._done === undefined ? this.hass.localize('ui.common.cancel') : this.hass.localize('ui.common.close')}
+            </button>
+            ${this._preview && this._done === undefined
+              ? html`
+                  <button class="btn primary" @click=${this._import} ?disabled=${this._busy || !this._valid()}>
+                    ${this._busy ? this._t('importing') : this._t('import')}
+                  </button>
+                `
+              : nothing}
+          </div>
         </ha-dialog-footer>
       </ha-dialog>
     `;
@@ -184,20 +188,17 @@ export class ImportAlarmoDialog extends LitElement {
   }
 
   static get styles(): CSSResultGroup {
-    return css`
+    return [allarmeDialogStyles, css`
       .wrapper {
-        color: var(--primary-text-color);
+        gap: 0;
       }
       h3 {
         margin: 20px 0 4px;
-        font-size: 1.05em;
+        font-size: 15px;
+        font-weight: 600;
       }
       .area {
         margin: 12px 0 16px;
-      }
-      ha-input {
-        display: block;
-        width: 100%;
       }
       .muted {
         color: var(--secondary-text-color);
@@ -216,6 +217,6 @@ export class ImportAlarmoDialog extends LitElement {
       li {
         margin-bottom: 8px;
       }
-    `;
+    `];
   }
 }

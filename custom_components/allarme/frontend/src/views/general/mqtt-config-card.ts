@@ -1,13 +1,8 @@
 // Modificato per Allarme (derivato da Alarmo, Apache-2.0).
-import { LitElement, html } from 'lit';
-import { property, customElement } from 'lit/decorators.js';
-import { mdiClose } from '@mdi/js';
-import { loadHaForm } from '../../load-ha-elements';
+// Pagina MQTT: argomenti, messaggi per stato e per comando, codice richiesto.
+import { LitElement, html, css, nothing, TemplateResult } from 'lit';
+import { property, state, customElement } from 'lit/decorators.js';
 import { AllarmeConfig, MqttConfig, AllarmeArea, Dictionary, HomeAssistant } from '../../types';
-import { commonStyle } from '../../styles';
-
-import '../../components/allarme-settings-row';
-import '../../components/allarme-collapsible-section';
 
 import { UnsubscribeFunc } from 'home-assistant-js-websocket';
 import { fetchConfig, saveConfig, fetchAreas } from '../../data/websockets';
@@ -16,15 +11,18 @@ import { localize } from '../../../localize/localize';
 import { handleError, prettyPrint, filterState, commandToState, Assign, navigate } from '../../helpers';
 import { AlarmStates, AlarmCommands } from '../../const';
 import { exportPath } from '../../common/navigation';
+import { overviewStyles } from '../overview/overview-styles';
+import { pageStyles } from '../page-styles';
 
 @customElement('allarme-mqtt-config-card')
 export class MqttConfigCard extends SubscribeMixin(LitElement) {
-  hass?: HomeAssistant;
+  @property({ attribute: false }) hass?: HomeAssistant;
   @property() narrow!: boolean;
 
-  @property() config?: AllarmeConfig;
-  @property() areas: Dictionary<AllarmeArea> = {};
-  @property() selection?: MqttConfig;
+  @state() private config?: AllarmeConfig;
+  @state() private areas: Dictionary<AllarmeArea> = {};
+  @state() private selection?: MqttConfig;
+  @state() private dirty = false;
 
   public hassSubscribe(): Promise<UnsubscribeFunc>[] {
     this._fetchData();
@@ -32,184 +30,235 @@ export class MqttConfigCard extends SubscribeMixin(LitElement) {
   }
 
   private async _fetchData(): Promise<void> {
-    if (!this.hass) {
-      return;
-    }
+    if (!this.hass) return;
     const config = await fetchConfig(this.hass);
     this.config = config;
     this.areas = await fetchAreas(this.hass);
-    this.selection = config.mqtt;
+    // Keep unsaved edits when another client changes the configuration.
+    if (!this.dirty) this.selection = config.mqtt;
   }
 
-  firstUpdated() {
-    (async () => await loadHaForm())();
+  private t(key: string, ...args: string[]) {
+    return localize(`panels.mqtt_page.${key}`, this.hass!.language, ...args);
+  }
+
+  private patch(patch: Partial<MqttConfig>) {
+    this.selection = { ...this.selection!, ...patch };
+    this.dirty = true;
   }
 
   render() {
-    if (!this.hass || !this.selection) return html``;
+    if (!this.hass) return nothing;
+    if (!this.selection || !this.config)
+      return html`<div class="muted">${localize('panels.overview.loading', this.hass.language)}</div>`;
+
+    const states = Object.values(AlarmStates).filter(s =>
+      Object.values(this.areas).some(area => filterState(s, area.modes))
+    );
+    const commands = Object.values(AlarmCommands).filter(c =>
+      Object.values(this.areas).some(area => filterState(commandToState(c)!, area.modes))
+    );
+    const codesUsed = this.config.code_arm_required || this.config.code_disarm_required;
 
     return html`
-      <ha-card>
-        <div class="card-header">
-          <div class="name">${localize('panels.general.cards.mqtt.title', this.hass.language)}</div>
-          <ha-icon-button .path=${mdiClose} @click=${this.cancelClick}></ha-icon-button>
+      <div class="page">
+        <a class="back" href=${exportPath('general')} @click=${this.backClick}>
+          <ha-icon icon="mdi:arrow-left"></ha-icon>${localize('menu.general', this.hass.language)}
+        </a>
+        <div class="page-head">
+          <div class="grow">
+            <h1>MQTT</h1>
+            <p class="muted">${this.t('description')}</p>
+          </div>
+          <span class="pill ${this.selection.enabled ? 'active' : 'neutral'}">
+            ${this.selection.enabled ? this.t('enabled') : this.t('disabled')}
+          </span>
         </div>
-        <div class="card-content">${localize('panels.general.cards.mqtt.description', this.hass.language)}</div>
 
-        <allarme-settings-row .narrow=${this.narrow}>
-          <span slot="heading">
-            ${localize('panels.general.cards.mqtt.fields.state_topic.heading', this.hass.language)}
-          </span>
-          <span slot="description">
-            ${localize('panels.general.cards.mqtt.fields.state_topic.description', this.hass.language)}
-          </span>
-          <ha-input
-            label="${localize('panels.general.cards.mqtt.fields.state_topic.heading', this.hass.language)}"
-            value=${this.selection.state_topic}
-            @change=${(ev: Event) => {
-        this.selection = { ...this.selection!, state_topic: (ev.target as HTMLInputElement).value };
-      }}
-          ></ha-input>
-        </allarme-settings-row>
+        <section class="card">
+          <h2>${this.t('topics_title')}</h2>
+          <div class="list">
+            ${this.topic('state_topic')} ${this.topic('event_topic')} ${this.topic('command_topic')}
+          </div>
+        </section>
 
-        <allarme-collapsible-section
-          .narrow=${this.narrow}
-          header=${localize('panels.general.cards.mqtt.fields.state_payload.heading', this.hass.language)}
-        >
-          ${Object.values(AlarmStates)
-        .filter(state => Object.values(this.areas).some(area => filterState(state, area.modes)))
-        .map(
-          e => html`
-                <allarme-settings-row .narrow=${this.narrow}>
-                  <span slot="heading">${prettyPrint(e)}</span>
-                  <span slot="description">
-                    ${localize(
-            'panels.general.cards.mqtt.fields.state_payload.item',
-            this.hass!.language,
-            '{state}',
-            prettyPrint(e)
-          )}
-                  </span>
-                  <ha-input
-                    label=${prettyPrint(e)}
-                    placeholder=${e}
-                    value=${this.selection!.state_payload[e] || ''}
-                    @change=${(ev: Event) => {
-              this.selection = Assign(this.selection!, {
-                state_payload: { [e]: (ev.target as HTMLInputElement).value },
-              });
-            }}
-                  ></ha-input>
-                </allarme-settings-row>
-              `
-        )}
-        </allarme-collapsible-section>
+        <section class="card">
+          <h2>${this.t('state_payload_title')}</h2>
+          <p class="muted small">${this.t('state_payload_description')}</p>
+          <div class="list">
+            ${states.map(s =>
+      this.payloadRow(
+        this.hass!.localize(`component.alarm_control_panel.entity_component._.state.${s}`) || prettyPrint(s),
+        s,
+        this.selection!.state_payload[s] || '',
+        value => this.patch(Assign(this.selection!, { state_payload: { [s]: value } }))
+      )
+    )}
+          </div>
+        </section>
 
-        <allarme-settings-row .narrow=${this.narrow}>
-          <span slot="heading">
-            ${localize('panels.general.cards.mqtt.fields.event_topic.heading', this.hass.language)}
-          </span>
-          <span slot="description">
-            ${localize('panels.general.cards.mqtt.fields.event_topic.description', this.hass.language)}
-          </span>
-          <ha-input
-            label="${localize('panels.general.cards.mqtt.fields.event_topic.heading', this.hass.language)}"
-            value=${this.selection.event_topic}
-            @change=${(ev: Event) => {
-        this.selection = { ...this.selection!, event_topic: (ev.target as HTMLInputElement).value };
-      }}
-          ></ha-input>
-        </allarme-settings-row>
+        <section class="card">
+          <h2>${this.t('command_payload_title')}</h2>
+          <p class="muted small">${this.t('command_payload_description')}</p>
+          <div class="list">
+            ${commands.map(c =>
+      this.payloadRow(
+        this.t(`commands.${c}`) || prettyPrint(c),
+        c,
+        this.selection!.command_payload[c] || '',
+        value => this.patch(Assign(this.selection!, { command_payload: { [c]: value } }))
+      )
+    )}
+          </div>
+        </section>
 
-        <allarme-settings-row .narrow=${this.narrow}>
-          <span slot="heading">
-            ${localize('panels.general.cards.mqtt.fields.command_topic.heading', this.hass.language)}
-          </span>
-          <span slot="description">
-            ${localize('panels.general.cards.mqtt.fields.command_topic.description', this.hass.language)}
-          </span>
-          <ha-input
-            label="${localize('panels.general.cards.mqtt.fields.command_topic.heading', this.hass.language)}"
-            value=${this.selection.command_topic}
-            @change=${(ev: Event) => {
-        this.selection = { ...this.selection!, command_topic: (ev.target as HTMLInputElement).value };
-      }}
-          ></ha-input>
-        </allarme-settings-row>
+        <section class="card">
+          <h2>${this.t('security_title')}</h2>
+          <div class="list">
+            <div class="opt">
+              <div class="grow">
+                <div class="opt-title">${this.t('require_code.heading')}</div>
+                <div class="small muted">
+                  ${codesUsed ? this.t('require_code.description') : this.t('require_code.no_codes')}
+                </div>
+              </div>
+              <ha-switch
+                .checked=${this.selection.require_code}
+                ?disabled=${!codesUsed}
+                aria-label=${this.t('require_code.heading')}
+                @change=${(ev: Event) => this.patch({ require_code: (ev.target as HTMLInputElement).checked })}
+              ></ha-switch>
+            </div>
+          </div>
+        </section>
 
-        <allarme-collapsible-section
-          .narrow=${this.narrow}
-          header=${localize('panels.general.cards.mqtt.fields.command_payload.heading', this.hass.language)}
-        >
-          ${Object.values(AlarmCommands)
-        .filter(command =>
-          Object.values(this.areas).some(area => filterState(commandToState(command)!, area.modes))
-        )
-        .map(
-          e => html`
-                <allarme-settings-row .narrow=${this.narrow}>
-                  <span slot="heading">${prettyPrint(e)}</span>
-                  <span slot="description">
-                    ${localize(
-            'panels.general.cards.mqtt.fields.command_payload.item',
-            this.hass!.language,
-            '{command}',
-            prettyPrint(e)
-          )}
-                  </span>
-                  <ha-input
-                    label=${prettyPrint(e)}
-                    placeholder=${e}
-                    value=${this.selection!.command_payload[e] || ''}
-                    @change=${(ev: Event) => {
-              this.selection = Assign(this.selection!, {
-                command_payload: { [e]: (ev.target as HTMLInputElement).value },
-              });
-            }}
-                  ></ha-input>
-                </allarme-settings-row>
-              `
-        )}
-        </allarme-collapsible-section>
-
-        <allarme-settings-row .narrow=${this.narrow}>
-          <span slot="heading">
-            ${localize('panels.general.cards.mqtt.fields.require_code.heading', this.hass.language)}
-          </span>
-          <span slot="description">
-            ${localize('panels.general.cards.mqtt.fields.require_code.description', this.hass.language)}
-          </span>
-          <ha-switch
-            ?checked=${this.selection.require_code}
-            ?disabled=${!this.config!.code_arm_required && !this.config!.code_disarm_required}
-            @change=${(ev: Event) => {
-        this.selection = { ...this.selection!, require_code: (ev.target as HTMLInputElement).checked };
-      }}
-          ></ha-switch>
-        </allarme-settings-row>
-
-        <div class="card-actions">
-          <ha-button appearance="plain" @click=${this.saveClick}>
-            ${this.hass.localize('ui.common.save')}
-          </ha-button>
+        <div class="footer">
+          <button class="btn primary" @click=${this.saveClick}>
+            ${this.selection.enabled ? this.hass.localize('ui.common.save') : this.t('save_enable')}
+          </button>
+          <button class="btn outline" @click=${this.backClick}>${this.hass.localize('ui.common.cancel')}</button>
         </div>
-      </ha-card>
+      </div>
     `;
   }
 
-  saveClick(ev: Event) {
-    if (!this.hass) return;
-
-    saveConfig(this.hass, { mqtt: { ...this.selection!, enabled: true } })
-      .catch(e => handleError(e, ev))
-      .then(() => {
-        this.cancelClick();
-      });
+  private topic(key: 'state_topic' | 'event_topic' | 'command_topic') {
+    return this.option(
+      key,
+      html`<ha-input
+        label=${this.t(`fields.${key}.heading`)}
+        .value=${this.selection![key] || ''}
+        autocomplete="off"
+        @input=${(ev: Event) => this.patch({ [key]: (ev.target as HTMLInputElement).value } as Partial<MqttConfig>)}
+      ></ha-input>`
+    );
   }
 
-  private cancelClick() {
+  private option(key: string, control: TemplateResult) {
+    return html`
+      <div class="opt">
+        <div class="grow">
+          <div class="opt-title">${this.t(`fields.${key}.heading`)}</div>
+          <div class="small muted">${this.t(`fields.${key}.description`)}</div>
+        </div>
+        <div class="control">${control}</div>
+      </div>
+    `;
+  }
+
+  private payloadRow(label: string, fallback: string, value: string, onInput: (v: string) => void) {
+    return html`
+      <div class="opt">
+        <div class="grow">
+          <div class="opt-title">${label}</div>
+          <div class="small muted">${this.t('default_payload', '{payload}', fallback)}</div>
+        </div>
+        <div class="control">
+          <ha-input
+            label=${this.t('payload')}
+            placeholder=${fallback}
+            .value=${value}
+            autocomplete="off"
+            @input=${(ev: Event) => onInput((ev.target as HTMLInputElement).value)}
+          ></ha-input>
+        </div>
+      </div>
+    `;
+  }
+
+  private saveClick(ev: Event) {
+    if (!this.hass) return;
+    saveConfig(this.hass, { mqtt: { ...this.selection!, enabled: true } })
+      .then(() => {
+        this.dirty = false;
+        this.backClick();
+      })
+      .catch(e => handleError(e, ev));
+  }
+
+  private backClick(ev?: Event) {
+    ev?.preventDefault();
     navigate(this, exportPath('general'), true);
   }
 
-  static styles = commonStyle;
+  static styles = [
+    overviewStyles,
+    pageStyles,
+    css`
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        color: var(--primary-color);
+        font-weight: 600;
+        text-decoration: none;
+        align-self: flex-start;
+      }
+      .card > h2 {
+        margin: 0;
+      }
+      .card > p {
+        margin: 6px 0 0;
+      }
+      .opt {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 0;
+        border-top: 1px solid var(--divider-color);
+        min-height: 44px;
+      }
+      .list > .opt:first-child {
+        border-top: none;
+      }
+      .opt-title {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .control {
+        flex: 0 1 300px;
+        min-width: 0;
+      }
+      .control ha-input {
+        display: block;
+        width: 100%;
+      }
+      .footer {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      @media (max-width: 600px) {
+        .opt:has(.control) {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .control {
+          flex: 1 1 auto;
+        }
+      }
+    `,
+  ];
 }

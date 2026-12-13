@@ -933,6 +933,82 @@
           "description": "The areas this user can control."
         }
       }
+    },
+    "dialogs": {
+      "disable": "Disable",
+      "name_entity_note": "Changing the name also changes the entity ID: update the automations that use it.",
+      "master_title": "All areas",
+      "master_description": "Entity that arms and disarms all areas together. Choose its name here.",
+      "area_new_title": "New area",
+      "area_edit_title": "Area “{area}”",
+      "area_new_hint": "It becomes an alarm_control_panel entity with this name.",
+      "copy_from": "Copy modes from",
+      "copy_none": "None: start from scratch",
+      "copy_from_hint": "Copies enabled modes and times from an existing area. Sensors are not copied.",
+      "area_create": "Create area",
+      "area_delete": "Delete area",
+      "area_last": "This is the only area: it cannot be deleted.",
+      "area_delete_title": "Delete area “{area}”?",
+      "area_delete_contents": "{sensors} sensors and {automations} notifications or actions linked to the area will be deleted too.",
+      "area_delete_empty": "The area has no sensors or notifications linked to it.",
+      "groups_title": "Sensor groups",
+      "groups_description": "In a group the alarm triggers only when several different sensors activate within a given time. Useful for sensors that give false alarms.",
+      "groups_empty": "No groups.",
+      "group_new": "New group",
+      "group_summary": "{count} of {total} sensors",
+      "group_new_title": "New group",
+      "group_edit_title": "Group “{name}”",
+      "group_sensors": "Sensors",
+      "group_sensors_hint": "Choose at least 2. Selected: {count}.",
+      "group_no_sensors": "No sensors configured in Allarme.",
+      "group_event_count": "How many sensors must activate",
+      "group_event_count_hint": "Number of different sensors that must activate to trigger the alarm.",
+      "group_timeout": "Within how long",
+      "group_timeout_hint": "Activations only count if they all happen within this interval.",
+      "group_delete": "Delete group",
+      "group_delete_title": "Delete the group?",
+      "group_delete_text": "The group “{name}” is deleted. Its sensors stay and trigger the alarm on their own again."
+    },
+    "mqtt_page": {
+      "description": "Publishes Allarme's state and events over MQTT and accepts commands to arm and disarm.",
+      "enabled": "Enabled",
+      "disabled": "Off",
+      "save_enable": "Save and enable",
+      "topics_title": "Topics",
+      "fields": {
+        "state_topic": {
+          "heading": "State",
+          "description": "Topic where the state of each area is published."
+        },
+        "event_topic": {
+          "heading": "Events",
+          "description": "Topic where events are published (armed, triggered, wrong code…)."
+        },
+        "command_topic": {
+          "heading": "Commands",
+          "description": "Topic where Allarme receives commands to arm and disarm."
+        }
+      },
+      "state_payload_title": "State messages",
+      "state_payload_description": "Text published for each state. Leave empty to use the default.",
+      "command_payload_title": "Command messages",
+      "command_payload_description": "Text Allarme recognises for each command. Leave empty to use the default.",
+      "payload": "Message",
+      "default_payload": "Default: {payload}",
+      "commands": {
+        "disarm": "Disarm",
+        "arm_home": "Arm home",
+        "arm_away": "Arm away",
+        "arm_night": "Arm night",
+        "arm_custom_bypass": "Arm custom",
+        "arm_vacation": "Arm vacation"
+      },
+      "security_title": "Security",
+      "require_code": {
+        "heading": "Require code",
+        "description": "Commands must contain a valid code.",
+        "no_codes": "Only available when General options require a code to arm or disarm."
+      }
     }
   },
   "menu": {

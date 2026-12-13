@@ -933,6 +933,82 @@
           "description": "Le aree che questo utente può comandare."
         }
       }
+    },
+    "dialogs": {
+      "disable": "Disattiva",
+      "name_entity_note": "Cambiando il nome cambia anche l'ID dell'entità: aggiorna le automazioni che lo usano.",
+      "master_title": "Tutte le aree",
+      "master_description": "Entità che arma e disarma insieme tutte le aree. Qui ne scegli il nome.",
+      "area_new_title": "Nuova area",
+      "area_edit_title": "Area «{area}»",
+      "area_new_hint": "Diventa un'entità alarm_control_panel con questo nome.",
+      "copy_from": "Copia le modalità da",
+      "copy_none": "Nessuna: parti da zero",
+      "copy_from_hint": "Copia modalità attive e tempi da un'area esistente. I sensori non vengono copiati.",
+      "area_create": "Crea area",
+      "area_delete": "Elimina area",
+      "area_last": "È l'unica area: non si può eliminare.",
+      "area_delete_title": "Eliminare l'area «{area}»?",
+      "area_delete_contents": "Verranno eliminati anche {sensors} sensori e {automations} notifiche o azioni collegati all'area.",
+      "area_delete_empty": "L'area non ha sensori né notifiche collegati.",
+      "groups_title": "Gruppi di sensori",
+      "groups_description": "In un gruppo l'allarme scatta solo quando più sensori diversi si attivano entro un certo tempo. Utile per sensori che danno falsi allarmi.",
+      "groups_empty": "Nessun gruppo.",
+      "group_new": "Nuovo gruppo",
+      "group_summary": "{count} su {total} sensori",
+      "group_new_title": "Nuovo gruppo",
+      "group_edit_title": "Gruppo «{name}»",
+      "group_sensors": "Sensori",
+      "group_sensors_hint": "Scegline almeno 2. Selezionati: {count}.",
+      "group_no_sensors": "Nessun sensore configurato in Allarme.",
+      "group_event_count": "Quanti sensori devono attivarsi",
+      "group_event_count_hint": "Numero di sensori diversi che devono attivarsi per far scattare l'allarme.",
+      "group_timeout": "Entro quanto tempo",
+      "group_timeout_hint": "Le attivazioni contano solo se avvengono tutte in questo intervallo.",
+      "group_delete": "Elimina gruppo",
+      "group_delete_title": "Eliminare il gruppo?",
+      "group_delete_text": "Il gruppo «{name}» viene eliminato. I sensori restano e tornano a far scattare l'allarme da soli."
+    },
+    "mqtt_page": {
+      "description": "Pubblica lo stato e gli eventi di Allarme su MQTT e accetta comandi per armare e disarmare.",
+      "enabled": "Attivo",
+      "disabled": "Spento",
+      "save_enable": "Salva e attiva",
+      "topics_title": "Argomenti",
+      "fields": {
+        "state_topic": {
+          "heading": "Stato",
+          "description": "Argomento su cui viene pubblicato lo stato di ogni area."
+        },
+        "event_topic": {
+          "heading": "Eventi",
+          "description": "Argomento su cui vengono pubblicati gli eventi (armato, scattato, codice errato…)."
+        },
+        "command_topic": {
+          "heading": "Comandi",
+          "description": "Argomento su cui Allarme riceve i comandi per armare e disarmare."
+        }
+      },
+      "state_payload_title": "Messaggi di stato",
+      "state_payload_description": "Testo pubblicato per ogni stato. Lascia vuoto per usare quello predefinito.",
+      "command_payload_title": "Messaggi di comando",
+      "command_payload_description": "Testo che Allarme riconosce per ogni comando. Lascia vuoto per usare quello predefinito.",
+      "payload": "Messaggio",
+      "default_payload": "Predefinito: {payload}",
+      "commands": {
+        "disarm": "Disarma",
+        "arm_home": "Arma in casa",
+        "arm_away": "Arma fuori",
+        "arm_night": "Arma notte",
+        "arm_custom_bypass": "Arma personalizzato",
+        "arm_vacation": "Arma vacanza"
+      },
+      "security_title": "Sicurezza",
+      "require_code": {
+        "heading": "Richiedi il codice",
+        "description": "I comandi devono contenere un codice valido.",
+        "no_codes": "Disponibile solo se in Opzioni generali il codice è richiesto per armare o disarmare."
+      }
     }
   },
   "menu": {

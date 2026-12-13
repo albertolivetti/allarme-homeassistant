@@ -390,6 +390,7 @@ export class AlarmViewGeneral extends SubscribeMixin(LitElement) {
                 'automations',
                 String(automations.length)
               ),
+              confirmText: localize('panels.dialogs.disable', this.hass!.language),
               cancel: () => resolve(false),
               confirm: () => resolve(true),
             },

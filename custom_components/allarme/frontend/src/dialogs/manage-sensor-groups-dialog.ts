@@ -1,14 +1,16 @@
 // Modificato per Allarme (derivato da Alarmo, Apache-2.0).
+// Elenco dei gruppi di sensori, con accesso a modifica e creazione.
 import { LitElement, html, css, CSSResultGroup } from 'lit';
 import { property, customElement, state } from 'lit/decorators.js';
-import { mdiClose, mdiChevronRight } from '@mdi/js';
+import { mdiClose, mdiChevronRight, mdiFolderOutline } from '@mdi/js';
 import { fetchSensors, fetchSensorGroups } from '../data/websockets';
 import { Dictionary, AllarmeSensor, SensorGroup, HomeAssistant } from '../types';
-import { dialogStyle } from '../styles';
 import { UnsubscribeFunc } from 'home-assistant-js-websocket';
 import { SubscribeMixin } from '../subscribe-mixin';
 import { localize } from '../../localize/localize';
 import { fireEvent } from '../fire_event';
+import { computeName, prettyPrint } from '../helpers';
+import { allarmeDialogStyles } from './dialog-styles';
 
 import './create-sensor-group-dialog';
 
@@ -20,10 +22,10 @@ export class ManageSensorGroupsDialog extends SubscribeMixin(LitElement) {
   @state()
   private _params?: any;
 
-  @property()
+  @state()
   sensorGroups: Dictionary<SensorGroup> = {};
 
-  @property()
+  @state()
   sensors: Dictionary<AllarmeSensor> = {};
 
   public hassSubscribe(): Promise<UnsubscribeFunc>[] {
@@ -47,74 +49,72 @@ export class ManageSensorGroupsDialog extends SubscribeMixin(LitElement) {
     this._params = undefined;
   }
 
+  private t(key: string, ...args: string[]) {
+    return localize(`panels.dialogs.${key}`, this.hass.language, ...args);
+  }
+
   render() {
     if (!this._params) return html``;
+    const groups = Object.values(this.sensorGroups).sort((a, b) => a.name.localeCompare(b.name));
     return html`
-      <ha-dialog
-        open
-        @closed=${this.closeDialog}
-      >
+      <ha-dialog open @closed=${this.closeDialog}>
         <ha-dialog-header slot="header">
           <ha-icon-button
             slot="navigationIcon"
             data-dialog="close"
-            .label=${this.hass.localize("ui.common.close")}
+            .label=${this.hass.localize('ui.common.close')}
             .path=${mdiClose}
           ></ha-icon-button>
-          <div slot="title">${localize('panels.sensors.dialogs.manage_groups.title', this.hass.language)}</div>
+          <div slot="title">${this.t('groups_title')}</div>
         </ha-dialog-header>
-        <div class="wrapper">
-          <div class="description">
-            ${localize('panels.sensors.dialogs.manage_groups.description', this.hass.language)}
-          </div>
-          <div class="container">
-            ${Object.keys(this.sensorGroups).length
-        ? Object.values(this.sensorGroups).map(e => this.renderGroup(e))
-        : localize('panels.sensors.dialogs.manage_groups.no_items', this.hass.language)}
+        <div class="body">
+          <p class="text muted">${this.t('groups_description')}</p>
+          <div class="items">
+            ${groups.length
+        ? groups.map(e => this.renderGroup(e))
+        : html`<div class="empty">${this.t('groups_empty')}</div>`}
           </div>
         </div>
-        <ha-button appearance="plain" @click=${this.createGroupClick}>
-          <ha-icon icon="hass:plus"></ha-icon>
-          ${localize('panels.sensors.dialogs.manage_groups.actions.new_group', this.hass.language)}
-        </ha-button>
+        <ha-dialog-footer slot="footer">
+          <div class="actions" slot="primaryAction">
+            <span class="grow"></span>
+            <button class="btn" @click=${this.closeDialog}>${this.hass.localize('ui.common.close')}</button>
+            <button class="btn primary" @click=${this.createGroupClick}>${this.t('group_new')}</button>
+          </div>
+        </ha-dialog-footer>
       </ha-dialog>
     `;
   }
 
-  renderGroup(item: SensorGroup) {
+  private renderGroup(item: SensorGroup) {
+    const names = item.entities
+      .map(e => (this.hass.states[e] ? prettyPrint(computeName(this.hass.states[e])) : e))
+      .join(', ');
     return html`
-    <ha-card
-      outlined
-      @click=${(ev: Event) => this.editGroupClick(ev, item.group_id!)}
-    >
-      <ha-icon icon="hass:folder-outline"></ha-icon>
-      <div>
-        <span class="name">${item.name}</span>
-        <span class="description">${localize(
-      'panels.general.cards.areas.table.summary_sensors',
-      this.hass!.language,
-      '{number}',
-      String(item.entities.length)
-    )}
-      </div>
-      <ha-icon-button .path=${mdiChevronRight}>
-      </ha-icon-button>
-    </ha-card>
+      <button class="item" @click=${(ev: Event) => this.editGroupClick(ev, item.group_id!)}>
+        <span class="icon"><ha-svg-icon .path=${mdiFolderOutline}></ha-svg-icon></span>
+        <span class="grow text-col">
+          <span class="name">${item.name}</span>
+          <span class="sub">
+            ${this.t('group_summary', '{count}', String(Math.min(item.event_count, item.entities.length)), '{total}', String(item.entities.length))}
+            · ${names}
+          </span>
+        </span>
+        <ha-svg-icon class="chev" .path=${mdiChevronRight}></ha-svg-icon>
+      </button>
     `;
   }
 
-  createGroupClick(ev: Event) {
-    const element = ev.target as HTMLElement;
-    fireEvent(element, 'show-dialog', {
+  private createGroupClick(ev: Event) {
+    fireEvent(ev.target as HTMLElement, 'show-dialog', {
       dialogTag: 'allarme-create-sensor-group-dialog',
       dialogImport: () => import('./create-sensor-group-dialog'),
       dialogParams: {},
     });
   }
 
-  editGroupClick(ev: Event, group_id: string) {
-    const element = ev.target as HTMLElement;
-    fireEvent(element, 'show-dialog', {
+  private editGroupClick(ev: Event, group_id: string) {
+    fireEvent(ev.target as HTMLElement, 'show-dialog', {
       dialogTag: 'allarme-create-sensor-group-dialog',
       dialogImport: () => import('./create-sensor-group-dialog'),
       dialogParams: { group_id: group_id },
@@ -122,61 +122,70 @@ export class ManageSensorGroupsDialog extends SubscribeMixin(LitElement) {
   }
 
   static get styles(): CSSResultGroup {
-    return css`
-      ${dialogStyle}
-
-      div.wrapper {
-        color: var(--primary-text-color);
-      }
-      div.container {
-        display: flex;
-        flex-wrap: wrap;
-      }
-      ha-card {
-        width: 100%;
-        text-align: center;
-        margin: 4px;
-        box-sizing: border-box;
-        padding: 8px;
-        color: var(--primary-text-color);
-        font-size: 16px;
-        cursor: pointer;
-        display: flex;
-        flex-direction: row;
-      }
-      ha-card:hover {
-        background: rgba(var(--rgb-secondary-text-color), 0.1);
-      }
-      ha-card ha-icon {
-        --mdc-icon-size: 24px;
-        display: flex;
-        flex: 0 0 40px;
-        margin: 0px 10px;
-        align-items: center;
-        color: var(--state-icon-color);
-      }
-      ha-card ha-icon-button {
-        --mdc-icon-size: 24px;
-        display: flex;
-        flex: 0 0 40px;
-        margin: 0px 10px;
-        align-items: center;
-      }
-      ha-card div {
-        display: flex;
-        flex-wrap: wrap;
-        flex: 1;
-      }
-      ha-card span {
-        display: flex;
-        flex: 0 0 100%;
-      }
-      ha-card span.description {
-        color: var(--secondary-text-color);
-      }
-      ha-button ha-icon {
-        padding-right: 11px;
-      }
-    `;
+    return [
+      allarmeDialogStyles,
+      css`
+        .muted {
+          color: var(--secondary-text-color);
+        }
+        .items {
+          display: flex;
+          flex-direction: column;
+        }
+        .item {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          min-height: 56px;
+          padding: 8px 4px;
+          border: none;
+          border-top: 1px solid var(--divider-color);
+          background: none;
+          color: var(--primary-text-color);
+          font: inherit;
+          text-align: left;
+          cursor: pointer;
+        }
+        .item:hover .name {
+          color: var(--primary-color);
+        }
+        .icon {
+          width: 40px;
+          height: 40px;
+          border-radius: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex: none;
+          background: var(--secondary-background-color);
+          color: var(--secondary-text-color);
+        }
+        .text-col {
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
+        }
+        .name {
+          font-size: 15px;
+          font-weight: 600;
+        }
+        .sub {
+          font-size: 13px;
+          color: var(--secondary-text-color);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .chev {
+          color: var(--secondary-text-color);
+          flex: none;
+        }
+        .empty {
+          padding: 14px 0;
+          border-top: 1px solid var(--divider-color);
+          color: var(--secondary-text-color);
+        }
+      `,
+    ];
   }
 }

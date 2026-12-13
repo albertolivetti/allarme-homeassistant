@@ -1,20 +1,20 @@
 // Modificato per Allarme (derivato da Alarmo, Apache-2.0).
-import { LitElement, html, css, CSSResultGroup } from 'lit';
+// Nuovo / Modifica gruppo di sensori: nome, sensori, quanti devono scattare e in quanto tempo.
+import { LitElement, html, css, nothing, CSSResultGroup } from 'lit';
 import { property, customElement, state } from 'lit/decorators.js';
-import { mdiClose } from '@mdi/js';
+import { mdiClose, mdiHelpCircleOutline } from '@mdi/js';
 import { fetchSensors, fetchSensorGroups, saveSensorGroup, deleteSensorGroup } from '../data/websockets';
 import { Dictionary, AllarmeSensor, SensorGroup, HomeAssistant } from '../types';
-import { dialogStyle } from '../styles';
 import { localize } from '../../localize/localize';
 import { UnsubscribeFunc } from 'home-assistant-js-websocket';
 import { SubscribeMixin } from '../subscribe-mixin';
-import { computeName, handleError, prettyPrint, showErrorDialog, sortAlphabetically } from '../helpers';
+import { computeName, handleError, prettyPrint, showErrorDialog } from '../helpers';
 import { ESensorIcons, ESensorTypes } from '../const';
-import { Option } from '../components/allarme-select';
+import { fireEvent } from '../fire_event';
+import { allarmeDialogStyles } from './dialog-styles';
 
-import '../components/allarme-chip-set';
-import '../components/allarme-select';
 import '../components/allarme-duration-picker';
+import './confirm-delete-dialog';
 
 @customElement('allarme-create-sensor-group-dialog')
 export class CreateSensorGroupDialog extends SubscribeMixin(LitElement) {
@@ -24,13 +24,13 @@ export class CreateSensorGroupDialog extends SubscribeMixin(LitElement) {
   @state()
   private _params?: any;
 
-  @property()
+  @state()
   sensorGroups: Dictionary<SensorGroup> = {};
 
-  @property()
+  @state()
   sensors: Dictionary<AllarmeSensor> = {};
 
-  @property()
+  @state()
   data!: SensorGroup;
 
   public hassSubscribe(): Promise<UnsubscribeFunc>[] {
@@ -54,7 +54,7 @@ export class CreateSensorGroupDialog extends SubscribeMixin(LitElement) {
         name: '',
         entities: [],
         timeout: 600,
-        event_count: 2
+        event_count: 2,
       };
     }
     await this.updateComplete;
@@ -64,159 +64,141 @@ export class CreateSensorGroupDialog extends SubscribeMixin(LitElement) {
     this._params = undefined;
   }
 
+  private t(key: string, ...args: string[]) {
+    return localize(`panels.dialogs.${key}`, this.hass.language, ...args);
+  }
+
   render() {
     if (!this._params) return html``;
+    const editing = !!this.data.group_id;
+    const count = this.data.entities.length;
+    const eventCount = Math.min(this.data.event_count, Math.max(count, 2));
     return html`
-      <ha-dialog
-        open
-        @closed=${this.closeDialog}
-      >
+      <ha-dialog open @closed=${this.closeDialog}>
         <ha-dialog-header slot="header">
           <ha-icon-button
             slot="navigationIcon"
             data-dialog="close"
-            .label=${this.hass.localize("ui.common.close")}
+            .label=${this.hass.localize('ui.common.close')}
             .path=${mdiClose}
           ></ha-icon-button>
           <div slot="title">
-            ${this.data.group_id
-        ? localize(
-          'panels.sensors.dialogs.edit_group.title',
-          this.hass.language,
-          '{name}',
-          this.sensorGroups[this.data.group_id!].name
-        )
-        : localize('panels.sensors.dialogs.create_group.title', this.hass.language)}
+            ${editing
+        ? this.t('group_edit_title', '{name}', this.sensorGroups[this.data.group_id!]?.name || '')
+        : this.t('group_new_title')}
           </div>
         </ha-dialog-header>
-        <div class="wrapper">
-          <allarme-settings-row dialog>
-            <span slot="heading">
-              ${localize('panels.sensors.dialogs.create_group.fields.name.heading', this.hass.language)}
-            </span>
-            <span slot="description">
-              ${localize('panels.sensors.dialogs.create_group.fields.name.description', this.hass.language)}
-            </span>
+        <div class="body">
+          <p class="text muted">${this.t('groups_description')}</p>
+
+          <div class="field">
             <ha-input
               label=${this.hass.localize('ui.common.name')}
-              @input=${(ev: Event) =>
-        (this.data = { ...this.data, name: String((ev.target as HTMLInputElement).value).trim() })}
-              value="${this.data.name}"
+              .value=${this.data.name}
+              autocomplete="off"
+              @input=${(ev: Event) => (this.data = { ...this.data, name: String((ev.target as HTMLInputElement).value) })}
             ></ha-input>
-          </allarme-settings-row>
+          </div>
 
-          <allarme-settings-row large dialog>
-            <span slot="heading">
-              ${localize('panels.sensors.dialogs.create_group.fields.sensors.heading', this.hass.language)}
-            </span>
-            <span slot="description">
-              ${localize('panels.sensors.dialogs.create_group.fields.sensors.description', this.hass.language)}
-            </span>
-            <div>
-              ${this.renderSensorOptions()}
-            </div>
-          </allarme-settings-row>
+          <div class="field">
+            <span class="label">${this.t('group_sensors')}</span>
+            <span class="hint">${this.t('group_sensors_hint', '{count}', String(count))}</span>
+            ${this.renderSensorOptions()}
+          </div>
 
-          <allarme-settings-row dialog>
-            <span slot="heading">
-              ${localize('panels.sensors.dialogs.create_group.fields.timeout.heading', this.hass.language)}
-            </span>
-            <span slot="description">
-              ${localize('panels.sensors.dialogs.create_group.fields.timeout.description', this.hass.language)}
-            </span>
+          ${count > 2
+        ? html`
+                <div class="field">
+                  <span class="label">${this.t('group_event_count')}</span>
+                  <span class="hint">${this.t('group_event_count_hint')}</span>
+                  <div class="seg" role="group" aria-label=${this.t('group_event_count')}>
+                    ${Array.from({ length: count - 1 }, (_, i) => i + 2).map(
+          n => html`<button
+                          class=${n == eventCount ? 'sel' : ''}
+                          aria-pressed=${n == eventCount ? 'true' : 'false'}
+                          @click=${() => (this.data = { ...this.data, event_count: n })}
+                        >
+                          ${n}
+                        </button>`
+        )}
+                  </div>
+                </div>
+              `
+        : nothing}
+
+          <div class="field">
+            <span class="label">${this.t('group_timeout')}</span>
+            <span class="hint">${this.t('group_timeout_hint')}</span>
             <allarme-duration-picker
               .hass=${this.hass}
               min="10"
               max="900"
               .value=${this.data.timeout}
               ?required=${true}
-              @value-changed=${(ev: CustomEvent) =>
-        (this.data = { ...this.data, timeout: ev.detail.value })}
+              @value-changed=${(ev: CustomEvent) => (this.data = { ...this.data, timeout: ev.detail.value })}
             ></allarme-duration-picker>
-          </allarme-settings-row>
-
-          ${this.data.entities.length > 2
-        ? html`
-          <allarme-settings-row dialog>
-            <span slot="heading">
-              ${localize('panels.sensors.dialogs.create_group.fields.event_count.heading', this.hass.language)}
-            </span>
-            <span slot="description">
-              ${localize('panels.sensors.dialogs.create_group.fields.event_count.description', this.hass.language)}
-            </span>
-            <allarme-select
-              .hass=${this.hass}
-              .items=${this.renderSensorCountOptions()}
-              ?disabled=${this.data.entities.length <= 2}
-              @value-changed=${(ev: CustomEvent) => { this.data = { ...this.data, event_count: Number(ev.detail.value) } }}
-              .value=${String(this.data.event_count > this.data.entities.length ? this.data.entities.length : this.data.event_count)}
-            ></allarme-select>
-          </allarme-settings-row>
-          `
-        : ''
-      }
+          </div>
         </div>
         <ha-dialog-footer slot="footer">
-          <ha-button appearance="plain" slot="secondaryAction" @click=${this.saveClick}>
-            ${this.hass.localize('ui.common.save')}
-          </ha-button>
-          ${this.data.group_id
-        ? html`
-                <ha-button appearance="plain" slot="secondaryAction" @click=${this.deleteClick} variant="danger">
-                  ${this.hass.localize('ui.common.delete')}
-                </ha-button>
-              `
-        : ''}
+          <div class="actions" slot="primaryAction">
+            ${editing
+        ? html`<button class="btn danger" @click=${this.deleteClick}>${this.t('group_delete')}</button>`
+        : nothing}
+            <span class="grow"></span>
+            <button class="btn" @click=${this.closeDialog}>${this.hass.localize('ui.common.cancel')}</button>
+            <button class="btn primary" @click=${this.saveClick}>${this.hass.localize('ui.common.save')}</button>
+          </div>
         </ha-dialog-footer>
       </ha-dialog>
     `;
   }
 
-  renderSensorOptions() {
-    // a sensor may belong to any number of groups at once, so no
-    // exclusivity filtering is needed here - every sensor is selectable
+  private renderSensorOptions() {
+    // A sensor may belong to any number of groups at once: every sensor is selectable.
     const sensors = Object.keys(this.sensors)
       .map(e => {
         const stateObj = this.hass!.states[e];
-        const type = Object.entries(ESensorTypes).find(([, v]) => v == this.sensors[e].type)![0];
+        const type = Object.entries(ESensorTypes).find(([, v]) => v == this.sensors[e].type)?.[0];
         return {
           value: e,
-          name: prettyPrint(computeName(stateObj)),
-          icon: ESensorIcons[type],
+          name: stateObj ? prettyPrint(computeName(stateObj)) : e,
+          icon: type ? ESensorIcons[type] : mdiHelpCircleOutline,
         };
-      });
-    sensors.sort(sortAlphabetically);
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
 
-    if (!sensors.length) return localize('panels.sensors.cards.sensors.no_items', this.hass.language);
+    if (!sensors.length) return html`<span class="hint">${this.t('group_no_sensors')}</span>`;
 
     return html`
-      <allarme-chip-set
-        .hass=${this.hass}
-        .items=${sensors}
-        .value=${this.data.entities}
-        toggleable
-        @value-changed=${(ev: CustomEvent) => (this.data = { ...this.data, entities: ev.detail })}
-      ></allarme-chip-set>
+      <div class="chips">
+        ${sensors.map(s => {
+      const on = this.data.entities.includes(s.value);
+      return html`<button
+            class="chip ${on ? 'sel' : ''}"
+            aria-pressed=${on ? 'true' : 'false'}
+            @click=${() => this.toggleSensor(s.value, !on)}
+          >
+            <ha-svg-icon .path=${s.icon}></ha-svg-icon>${s.name}
+          </button>`;
+    })}
+      </div>
     `;
   }
 
-  renderSensorCountOptions() {
-    let options: Option[] = [];
-    for (let i = 2; i <= this.data.entities.length; i++) {
-      options = [...options, {
-        name: `${i}`,
-        value: `${i}`
-      }]
-    }
-    return options;
+  private toggleSensor(entity: string, on: boolean) {
+    const entities = on ? [...this.data.entities, entity] : this.data.entities.filter(e => e != entity);
+    this.data = { ...this.data, entities };
   }
 
   private saveClick(ev: Event) {
-    if (!this.data.name.length)
+    const name = this.data.name.trim();
+    if (!name.length)
       showErrorDialog(ev, localize('panels.sensors.dialogs.create_group.errors.invalid_name', this.hass.language));
     else if (
-      (!this.data.group_id || this.data.name != this.sensorGroups[this.data.group_id].name) &&
-      Object.values(this.sensorGroups).find(e => e.name.toLowerCase() == this.data.name.toLowerCase())
+      (!this.data.group_id || name != this.sensorGroups[this.data.group_id].name) &&
+      Object.values(this.sensorGroups).find(
+        e => e.group_id != this.data.group_id && e.name.toLowerCase() == name.toLowerCase()
+      )
     )
       showErrorDialog(ev, localize('panels.sensors.dialogs.create_group.errors.invalid_name', this.hass.language));
     else if (this.data.entities.length < 2)
@@ -225,8 +207,9 @@ export class CreateSensorGroupDialog extends SubscribeMixin(LitElement) {
         localize('panels.sensors.dialogs.create_group.errors.insufficient_sensors', this.hass.language)
       );
     else {
-      if (this.data.event_count > this.data.entities.length) this.data = { ...this.data, event_count: this.data.entities.length };
-      saveSensorGroup(this.hass, this.data)
+      let data = { ...this.data, name };
+      if (data.event_count > data.entities.length) data = { ...data, event_count: data.entities.length };
+      saveSensorGroup(this.hass, data)
         .catch(e => handleError(e, ev))
         .then(() => {
           this.closeDialog();
@@ -236,19 +219,37 @@ export class CreateSensorGroupDialog extends SubscribeMixin(LitElement) {
 
   private deleteClick(ev: Event) {
     if (!this.data.group_id) return;
-    deleteSensorGroup(this.hass, this.data.group_id!)
-      .catch(e => handleError(e, ev))
-      .then(() => {
-        this.closeDialog();
-      });
+    const groupId = this.data.group_id;
+    fireEvent(ev.target as HTMLElement, 'show-dialog', {
+      dialogTag: 'allarme-confirm-delete-dialog',
+      dialogImport: () => import('./confirm-delete-dialog'),
+      dialogParams: {
+        title: this.t('group_delete_title'),
+        description: this.t('group_delete_text', '{name}', this.data.name),
+        cancel: () => {},
+        confirm: () => {
+          deleteSensorGroup(this.hass, groupId)
+            .catch(e => handleError(e, ev))
+            .then(() => {
+              this.closeDialog();
+            });
+        },
+      },
+    });
   }
 
   static get styles(): CSSResultGroup {
-    return css`
-      ${dialogStyle}
-      div.wrapper {
-        color: var(--primary-text-color);
-      }
-    `;
+    return [
+      allarmeDialogStyles,
+      css`
+        .muted {
+          color: var(--secondary-text-color);
+        }
+        allarme-duration-picker {
+          display: block;
+          max-width: 300px;
+        }
+      `,
+    ];
   }
 }
