@@ -1,3 +1,4 @@
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 """Test for group entry delay derivation from triggering sensor."""
 
 from typing import Any
@@ -8,8 +9,8 @@ from tests.helpers import (
     advance_time,
     cleanup_timers,
     assert_alarm_state,
-    setup_alarmo_entry,
-    patch_alarmo_integration_dependencies,
+    setup_allarme_entry,
+    patch_allarme_integration_dependencies,
 )
 from tests.factories import AreaFactory, SensorFactory, SensorGroupFactory
 
@@ -63,7 +64,7 @@ async def test_sensor_group_uses_triggering_sensor_entry_delay(  # noqa: PLR0915
         event_count=2,
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_15s, sensor_45s],
@@ -76,7 +77,7 @@ async def test_sensor_group_uses_triggering_sensor_entry_delay(  # noqa: PLR0915
         sensor_45s["entity_id"]
     ]._replace(entry_delay=45)
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -87,7 +88,7 @@ async def test_sensor_group_uses_triggering_sensor_entry_delay(  # noqa: PLR0915
 
         # Arm the system
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234", "mode": "away"},
             blocking=True,
@@ -122,7 +123,7 @@ async def test_sensor_group_uses_triggering_sensor_entry_delay(  # noqa: PLR0915
 
         # Reset for test 2
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {"entity_id": ALARM_ENTITY, "code": "1234"},
             blocking=True,
@@ -137,7 +138,7 @@ async def test_sensor_group_uses_triggering_sensor_entry_delay(  # noqa: PLR0915
 
         # Re-arm
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234", "mode": "away"},
             blocking=True,

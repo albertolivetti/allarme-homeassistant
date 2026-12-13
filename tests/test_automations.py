@@ -1,4 +1,5 @@
-"""Tests for Alarmo automations."""
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
+"""Tests for Allarme automations."""
 
 from __future__ import annotations
 
@@ -10,9 +11,9 @@ from homeassistant.const import ATTR_SERVICE, CONF_SERVICE_DATA
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from pytest_homeassistant_custom_component.common import async_mock_service
 
-from custom_components.alarmo import const
-from custom_components.alarmo.sensors import STATE_OPEN
-from custom_components.alarmo.automations import (
+from custom_components.allarme import const
+from custom_components.allarme.sensors import STATE_OPEN
+from custom_components.allarme.automations import (
     AutomationHandler,
     validate_area,
     validate_modes,
@@ -282,13 +283,13 @@ async def test_notification_fires_once_per_event_with_master(
     monkeypatch.setattr(handler, "async_execute_automation", _mock_execute)
 
     async_dispatcher_send(
-        hass, "alarmo_state_updated", "area_1", "disarmed", "armed_away"
+        hass, "allarme_state_updated", "area_1", "disarmed", "armed_away"
     )
     await hass.async_block_till_done()
     assert len(calls) == 0, f"Expected 0 for area dispatch, got {len(calls)}"
 
     async_dispatcher_send(
-        hass, "alarmo_state_updated", None, "disarmed", "armed_away"
+        hass, "allarme_state_updated", None, "disarmed", "armed_away"
     )
     await hass.async_block_till_done()
     assert len(calls) == 1, f"Expected 1 for master dispatch, got {len(calls)}"
@@ -356,7 +357,7 @@ async def test_notification_fires_per_area_without_master(
     monkeypatch.setattr(handler, "async_execute_automation", _mock_execute)
 
     async_dispatcher_send(
-        hass, "alarmo_state_updated", "area_1", "disarmed", "armed_away"
+        hass, "allarme_state_updated", "area_1", "disarmed", "armed_away"
     )
     await hass.async_block_till_done()
     assert "notify_1" in calls
@@ -365,7 +366,7 @@ async def test_notification_fires_per_area_without_master(
     calls.clear()
 
     async_dispatcher_send(
-        hass, "alarmo_state_updated", "area_2", "disarmed", "armed_away"
+        hass, "allarme_state_updated", "area_2", "disarmed", "armed_away"
     )
     await hass.async_block_till_done()
     assert "notify_2" in calls

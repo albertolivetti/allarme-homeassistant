@@ -1,4 +1,5 @@
-"""Test that Alarmo sets up before the sensor config has been loaded.
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
+"""Test that Allarme sets up before the sensor config has been loaded.
 
 SensorHandler defers loading its sensor config until EVENT_HOMEASSISTANT_STARTED,
 but the alarm entities restore their persisted state during platform setup, which
@@ -16,8 +17,8 @@ from pytest_homeassistant_custom_component.common import mock_restore_cache
 
 from tests.helpers import (
     cleanup_timers,
-    setup_alarmo_entry,
-    patch_alarmo_integration_dependencies,
+    setup_allarme_entry,
+    patch_allarme_integration_dependencies,
 )
 from tests.factories import AreaFactory, SensorFactory
 
@@ -54,7 +55,7 @@ async def test_setup_restoring_arming_state_before_ha_started(
         use_exit_delay=True,
         use_entry_delay=True,
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
@@ -69,7 +70,7 @@ async def test_setup_restoring_arming_state_before_ha_started(
     # HA has not finished starting, so SensorHandler has not loaded its config yet.
     hass.set_state(CoreState.not_running)
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         hass.states.async_set(GENERIC_DOOR_SENSOR, "off")
         await hass.async_block_till_done()
 

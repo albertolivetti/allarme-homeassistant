@@ -1,3 +1,4 @@
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 """Test alarm master functionality with multiple areas."""
 
 from typing import Any
@@ -10,11 +11,11 @@ from tests.helpers import (
     advance_time,
     cleanup_timers,
     assert_alarm_state,
-    setup_alarmo_entry,
-    patch_alarmo_integration_dependencies,
+    setup_allarme_entry,
+    patch_allarme_integration_dependencies,
 )
 from tests.factories import AreaFactory, UserFactory, SensorFactory
-from custom_components.alarmo import const
+from custom_components.allarme import const
 
 
 @pytest.mark.asyncio
@@ -48,7 +49,7 @@ async def test_alarm_master_state_mirroring(
         modes=["armed_away", "armed_home"],
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area1, area2],
         sensors=[sensor1, sensor2],
@@ -56,7 +57,7 @@ async def test_alarm_master_state_mirroring(
         master_enabled=True,
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -128,7 +129,7 @@ async def test_alarm_master_propagates_commands(
         entity_id="binary_sensor.area_2_door", area="area_2"
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area1, area2],
         sensors=[sensor1, sensor2],
@@ -136,7 +137,7 @@ async def test_alarm_master_propagates_commands(
         master_enabled=True,
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -148,7 +149,7 @@ async def test_alarm_master_propagates_commands(
             """Capture backend dispatcher events."""
             backend_events.append((event_type, area_id))
 
-        async_dispatcher_connect(hass, "alarmo_event", capture_backend_event)
+        async_dispatcher_connect(hass, "allarme_event", capture_backend_event)
 
         hass.states.async_set("binary_sensor.area_1_door", "off")
         hass.states.async_set("binary_sensor.area_2_door", "off")
@@ -241,7 +242,7 @@ async def test_alarm_master_priority_states(
         use_entry_delay=False,
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area1, area2],
         sensors=[sensor1, sensor2],
@@ -249,7 +250,7 @@ async def test_alarm_master_priority_states(
         master_enabled=True,
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -369,7 +370,7 @@ async def test_alarm_master_disarm_denied_for_area_limited_user(
         ),
     }
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area1, area2],
         sensors=[sensor1, sensor2],
@@ -378,7 +379,7 @@ async def test_alarm_master_disarm_denied_for_area_limited_user(
         master_enabled=True,
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -459,7 +460,7 @@ async def test_alarm_master_disarm_auth_resolved_once(
         )
     }
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area1, area2],
         sensors=[sensor1, sensor2],
@@ -468,7 +469,7 @@ async def test_alarm_master_disarm_auth_resolved_once(
         master_enabled=True,
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 

@@ -1,3 +1,4 @@
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 """Test user permissions and access code functionality."""
 
 from typing import Any
@@ -6,8 +7,8 @@ import pytest
 
 from tests.helpers import (
     advance_time,
-    setup_alarmo_entry,
-    patch_alarmo_integration_dependencies,
+    setup_allarme_entry,
+    patch_allarme_integration_dependencies,
 )
 from tests.factories import AreaFactory, UserFactory, SensorFactory
 
@@ -69,21 +70,21 @@ async def test_arm_with_authorized_user(
             use_entry_delay=False,
         ),
     ]
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=areas,
         sensors=sensors,
         entry_id="test_user_permissions",
         users=users,
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(DOOR_SENSOR, "off")
         hass.states.async_set(MOTION_SENSOR, "off")
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "5678", "mode": "away"},
             blocking=True,
@@ -150,21 +151,21 @@ async def test_disarm_with_unauthorized_user(
             use_entry_delay=False,
         ),
     ]
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=areas,
         sensors=sensors,
         entry_id="test_user_permissions",
         users=users,
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(DOOR_SENSOR, "off")
         hass.states.async_set(MOTION_SENSOR, "off")
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234", "mode": "away"},
             blocking=True,
@@ -176,7 +177,7 @@ async def test_disarm_with_unauthorized_user(
         state = hass.states.get(ALARM_ENTITY)
         assert state.state == "armed_away"
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {"entity_id": ALARM_ENTITY, "code": "5678"},
             blocking=True,
@@ -238,21 +239,21 @@ async def test_area_limited_user(hass: Any, enable_custom_integrations: Any) -> 
             use_entry_delay=False,
         ),
     ]
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=areas,
         sensors=sensors,
         entry_id="test_user_permissions",
         users=users,
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(DOOR_SENSOR, "off")
         hass.states.async_set(MOTION_SENSOR, "off")
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {
                 "entity_id": "alarm_control_panel.test_area_1",
@@ -268,7 +269,7 @@ async def test_area_limited_user(hass: Any, enable_custom_integrations: Any) -> 
         state = hass.states.get("alarm_control_panel.test_area_1")
         assert state.state == "armed_away"
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {
                 "entity_id": "alarm_control_panel.test_area_2",
@@ -334,21 +335,21 @@ async def test_disabled_user(hass: Any, enable_custom_integrations: Any) -> None
             use_entry_delay=False,
         ),
     ]
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=areas,
         sensors=sensors,
         entry_id="test_user_permissions",
         users=users,
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(DOOR_SENSOR, "off")
         hass.states.async_set(MOTION_SENSOR, "off")
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "7890", "mode": "away"},
             blocking=True,
@@ -409,21 +410,21 @@ async def test_text_code_format(hass: Any, enable_custom_integrations: Any) -> N
             use_entry_delay=False,
         ),
     ]
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=areas,
         sensors=sensors,
         entry_id="test_user_permissions",
         users=users,
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(DOOR_SENSOR, "off")
         hass.states.async_set(MOTION_SENSOR, "off")
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "ABCD", "mode": "away"},
             blocking=True,
@@ -474,20 +475,20 @@ async def test_disarm_without_code_when_not_required(
             use_entry_delay=True,
         )
     ]
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=areas,
         sensors=sensors,
         entry_id="test_disarm_without_code_when_not_required",
         users=users,
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(DOOR_SENSOR, "off")
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234", "mode": "away"},
             blocking=True,
@@ -499,7 +500,7 @@ async def test_disarm_without_code_when_not_required(
         state = hass.states.get(ALARM_ENTITY)
         assert state.state == "armed_away"
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {"entity_id": ALARM_ENTITY},
             blocking=True,
@@ -546,20 +547,20 @@ async def test_arm_without_code_when_not_required(
             use_entry_delay=True,
         )
     ]
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=areas,
         sensors=sensors,
         entry_id="test_arm_without_code_when_not_required",
         users=users,
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(DOOR_SENSOR, "off")
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "mode": "away"},
             blocking=True,
@@ -609,20 +610,20 @@ async def test_mode_change_without_code_when_not_required(
             use_entry_delay=True,
         )
     ]
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=areas,
         sensors=sensors,
         entry_id="test_mode_change_without_code_when_not_required",
         users=users,
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(DOOR_SENSOR, "off")
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234", "mode": "away"},
             blocking=True,
@@ -634,7 +635,7 @@ async def test_mode_change_without_code_when_not_required(
         state = hass.states.get(ALARM_ENTITY)
         assert state.state == "armed_away"
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "mode": "home"},
             blocking=True,

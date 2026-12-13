@@ -1,3 +1,4 @@
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 """Tests for sensor delay_on feature."""
 
 from typing import Any
@@ -8,8 +9,8 @@ from tests.helpers import (
     advance_time,
     cleanup_timers,
     assert_alarm_state,
-    setup_alarmo_entry,
-    patch_alarmo_integration_dependencies,
+    setup_allarme_entry,
+    patch_allarme_integration_dependencies,
 )
 from tests.factories import AreaFactory, SensorFactory, SensorGroupFactory
 
@@ -42,11 +43,11 @@ async def test_delay_on_brief_activation_no_trigger(
         delay_on=5,
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass, areas=[area], sensors=[sensor], entry_id="test_delay_on_brief"
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -55,7 +56,7 @@ async def test_delay_on_brief_activation_no_trigger(
         await hass.async_block_till_done()
 
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234", "mode": "away"},
             blocking=True,
@@ -99,11 +100,11 @@ async def test_delay_on_sustained_activation_triggers(
         delay_on=5,
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass, areas=[area], sensors=[sensor], entry_id="test_delay_on_sustained"
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -112,7 +113,7 @@ async def test_delay_on_sustained_activation_triggers(
         await hass.async_block_till_done()
 
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234", "mode": "away"},
             blocking=True,
@@ -162,14 +163,14 @@ async def test_delay_on_multiple_concurrent_sensors(
         delay_on=3,  # 3 second delay
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor1, sensor2],
         entry_id="test_delay_on_concurrent",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -179,7 +180,7 @@ async def test_delay_on_multiple_concurrent_sensors(
         await hass.async_block_till_done()
 
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234", "mode": "away"},
             blocking=True,
@@ -224,11 +225,11 @@ async def test_delay_on_cancellation_on_sensor_off(
         delay_on=10,
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass, areas=[area], sensors=[sensor], entry_id="test_delay_on_cancel"
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -237,7 +238,7 @@ async def test_delay_on_cancellation_on_sensor_off(
         await hass.async_block_till_done()
 
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234", "mode": "away"},
             blocking=True,
@@ -285,11 +286,11 @@ async def test_delay_on_with_always_on_sensor(
         delay_on=5,
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass, areas=[area], sensors=[sensor], entry_id="test_delay_on_always_on"
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -298,7 +299,7 @@ async def test_delay_on_with_always_on_sensor(
         await hass.async_block_till_done()
 
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234", "mode": "away"},
             blocking=True,
@@ -342,11 +343,11 @@ async def test_delay_on_no_delay_configured(
         delay_on=None,  # No trigger delay
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass, areas=[area], sensors=[sensor], entry_id="test_no_delay_on"
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -355,7 +356,7 @@ async def test_delay_on_no_delay_configured(
         await hass.async_block_till_done()
 
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234", "mode": "away"},
             blocking=True,
@@ -410,7 +411,7 @@ async def test_delay_on_with_sensor_group(
         event_count=2,
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor1, sensor2],
@@ -418,7 +419,7 @@ async def test_delay_on_with_sensor_group(
         entry_id="test_delay_on_group",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -428,7 +429,7 @@ async def test_delay_on_with_sensor_group(
         await hass.async_block_till_done()
 
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234", "mode": "away"},
             blocking=True,
@@ -479,11 +480,11 @@ async def test_delay_on_with_entry_delay_interaction(
         delay_on=5,  # 5 second trigger delay
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass, areas=[area], sensors=[sensor], entry_id="test_trigger_entry_delay"
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -492,7 +493,7 @@ async def test_delay_on_with_entry_delay_interaction(
         await hass.async_block_till_done()
 
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234", "mode": "away"},
             blocking=True,
@@ -539,11 +540,11 @@ async def test_delay_on_rapid_on_off_cycles(
         delay_on=5,
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass, areas=[area], sensors=[sensor], entry_id="test_rapid_cycles"
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -552,7 +553,7 @@ async def test_delay_on_rapid_on_off_cycles(
         await hass.async_block_till_done()
 
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234", "mode": "away"},
             blocking=True,

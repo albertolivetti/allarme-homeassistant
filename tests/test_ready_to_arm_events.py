@@ -1,8 +1,9 @@
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 """Test ready-to-arm event functionality.
 
 READY-TO-ARM EVENTS:
 
-The `alarmo_ready_to_arm_modes_updated` event provides a prediction of whether all conditions
+The `allarme_ready_to_arm_modes_updated` event provides a prediction of whether all conditions
 are satisfied for arming into each arm mode BEFORE attempting to arm.
 
 BEHAVIORS:
@@ -42,11 +43,11 @@ from tests.helpers import (
     advance_time,
     cleanup_timers,
     assert_alarm_state,
-    setup_alarmo_entry,
-    patch_alarmo_integration_dependencies,
+    setup_allarme_entry,
+    patch_allarme_integration_dependencies,
 )
 from tests.factories import AreaFactory, SensorFactory
-from custom_components.alarmo import const
+from custom_components.allarme import const
 
 AREA_ID = "area_1"
 ALARM_ENTITY = "alarm_control_panel.test_area_1"
@@ -93,16 +94,16 @@ async def test_ready_to_arm_modes_changed_event_on_sensor_state_change(
         use_entry_delay=True,
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[door_sensor],
         entry_id="test_ready_to_arm_modes_changed",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         # Connect to backend dispatcher events BEFORE setup
-        async_dispatcher_connect(hass, "alarmo_event", capture_backend_event)
+        async_dispatcher_connect(hass, "allarme_event", capture_backend_event)
 
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -211,16 +212,16 @@ async def test_ready_to_arm_modes_changed_event_with_door_sensor_multiple_modes(
         use_entry_delay=True,
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[door_sensor],
         entry_id="test_ready_to_arm_door",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         # Connect to backend dispatcher events BEFORE setup
-        async_dispatcher_connect(hass, "alarmo_event", capture_backend_event)
+        async_dispatcher_connect(hass, "allarme_event", capture_backend_event)
 
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -351,16 +352,16 @@ async def test_motion_sensor_not_monitored_when_disarmed(  # noqa PLR0915
         use_entry_delay=True,
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[motion_sensor],
         entry_id="test_motion_not_monitored_disarmed",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         # Connect to backend dispatcher events BEFORE setup
-        async_dispatcher_connect(hass, "alarmo_event", capture_backend_event)
+        async_dispatcher_connect(hass, "allarme_event", capture_backend_event)
 
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -430,7 +431,7 @@ async def test_motion_sensor_not_monitored_when_disarmed(  # noqa PLR0915
         # Now test that motion sensor IS monitored when armed
         # First arm the system
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": ALARM_CODE, "mode": "away"},
             blocking=True,
@@ -466,7 +467,7 @@ async def test_motion_sensor_not_monitored_when_disarmed(  # noqa PLR0915
 
         # Disarm the alarm to clean up any timers
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {"entity_id": ALARM_ENTITY, "code": ALARM_CODE},
             blocking=True,
@@ -517,15 +518,15 @@ async def test_ready_to_arm_with_multiple_sensors_same_mode(
         ),
     ]
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=sensors,
         entry_id="test_multiple_sensors_same_mode",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
-        async_dispatcher_connect(hass, "alarmo_event", capture_backend_event)
+    with patch_allarme_integration_dependencies(storage):
+        async_dispatcher_connect(hass, "allarme_event", capture_backend_event)
 
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -607,15 +608,15 @@ async def test_ready_to_arm_with_bypass_sensors(
         ),
     ]
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=sensors,
         entry_id="test_bypass_sensors",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
-        async_dispatcher_connect(hass, "alarmo_event", capture_backend_event)
+    with patch_allarme_integration_dependencies(storage):
+        async_dispatcher_connect(hass, "allarme_event", capture_backend_event)
 
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -686,15 +687,15 @@ async def test_ready_to_arm_with_allow_open_sensors(
         ),
     ]
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=sensors,
         entry_id="test_allow_open_sensors",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
-        async_dispatcher_connect(hass, "alarmo_event", capture_backend_event)
+    with patch_allarme_integration_dependencies(storage):
+        async_dispatcher_connect(hass, "allarme_event", capture_backend_event)
 
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -749,15 +750,15 @@ async def test_ready_to_arm_with_always_on_sensors(
         ),
     ]
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=sensors,
         entry_id="test_always_on_sensors",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
-        async_dispatcher_connect(hass, "alarmo_event", capture_backend_event)
+    with patch_allarme_integration_dependencies(storage):
+        async_dispatcher_connect(hass, "allarme_event", capture_backend_event)
 
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -842,15 +843,15 @@ async def test_ready_to_arm_cross_area_independence(
         ),
     ]
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area1, area2],
         sensors=sensors,
         entry_id="test_cross_area_independence",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
-        async_dispatcher_connect(hass, "alarmo_event", capture_backend_event)
+    with patch_allarme_integration_dependencies(storage):
+        async_dispatcher_connect(hass, "allarme_event", capture_backend_event)
 
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -925,15 +926,15 @@ async def test_ready_to_arm_multiple_modes_different_sensors(
         ),
     ]
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=sensors,
         entry_id="test_multiple_modes_different_sensors",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
-        async_dispatcher_connect(hass, "alarmo_event", capture_backend_event)
+    with patch_allarme_integration_dependencies(storage):
+        async_dispatcher_connect(hass, "allarme_event", capture_backend_event)
 
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -982,10 +983,10 @@ async def test_ready_to_arm_multiple_modes_different_sensors(
 async def test_home_assistant_event_bus_ready_to_arm_event(
     hass: Any, enable_custom_integrations: Any
 ) -> None:
-    """Test that alarmo_ready_to_arm_modes_updated events are fired on the Home Assistant event bus.
+    """Test that allarme_ready_to_arm_modes_updated events are fired on the Home Assistant event bus.
 
     This tests the case described in the documentation where users create template entities
-    that listen to the HA event bus for 'alarmo_ready_to_arm_modes_updated' events.
+    that listen to the HA event bus for 'allarme_ready_to_arm_modes_updated' events.
     """  # noqa E501
     ha_events: list[dict[str, Any]] = []
 
@@ -1015,16 +1016,16 @@ async def test_home_assistant_event_bus_ready_to_arm_event(
         allow_open=False,
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[door_sensor],
         entry_id="test_ha_event_bus",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         # Listen to HA event bus events BEFORE setup
-        hass.bus.async_listen("alarmo_ready_to_arm_modes_updated", capture_ha_event)
+        hass.bus.async_listen("allarme_ready_to_arm_modes_updated", capture_ha_event)
 
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -1048,12 +1049,12 @@ async def test_home_assistant_event_bus_ready_to_arm_event(
         ready_events = [
             e
             for e in ha_events
-            if e["event_type"] == "alarmo_ready_to_arm_modes_updated"
+            if e["event_type"] == "allarme_ready_to_arm_modes_updated"
         ]
 
         assert len(ready_events) >= EXPECTED_SINGLE_EVENT, (
             f"Expected at least {EXPECTED_SINGLE_EVENT} HA event bus "
-            f"'alarmo_ready_to_arm_modes_updated' event, got {len(ready_events)}. "
+            f"'allarme_ready_to_arm_modes_updated' event, got {len(ready_events)}. "
             "This is required for the template entity example in the docs to work."
         )
 
@@ -1088,7 +1089,7 @@ async def test_home_assistant_event_bus_ready_to_arm_event(
         ready_events = [
             e
             for e in ha_events
-            if e["event_type"] == "alarmo_ready_to_arm_modes_updated"
+            if e["event_type"] == "allarme_ready_to_arm_modes_updated"
         ]
 
         assert len(ready_events) >= EXPECTED_SINGLE_EVENT, (

@@ -1,3 +1,4 @@
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 """Test last_triggered attribute feature (#1103)."""
 
 from typing import Any
@@ -8,8 +9,8 @@ from tests.helpers import (
     advance_time,
     cleanup_timers,
     assert_alarm_state,
-    setup_alarmo_entry,
-    patch_alarmo_integration_dependencies,
+    setup_allarme_entry,
+    patch_allarme_integration_dependencies,
 )
 from tests.factories import AreaFactory, SensorFactory
 
@@ -40,14 +41,14 @@ async def test_last_triggered_attribute_set_on_alarm_trigger(
         use_entry_delay=False,
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[door_sensor],
         entry_id="test_last_triggered_attribute",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -62,7 +63,7 @@ async def test_last_triggered_attribute_set_on_alarm_trigger(
 
         # Arm the alarm
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": alarm_entity, "mode": "away", "code": "1234"},
             blocking=True,
@@ -93,7 +94,7 @@ async def test_last_triggered_attribute_set_on_alarm_trigger(
         )
 
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {"entity_id": alarm_entity, "code": "1234"},
             blocking=True,
@@ -128,14 +129,14 @@ async def test_last_triggered_attribute_persists_across_states(
         use_entry_delay=False,
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[door_sensor],
         entry_id="test_last_triggered_persists",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -145,7 +146,7 @@ async def test_last_triggered_attribute_persists_across_states(
 
         # Arm and trigger the alarm
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": alarm_entity, "mode": "away", "code": "1234"},
             blocking=True,
@@ -164,7 +165,7 @@ async def test_last_triggered_attribute_persists_across_states(
 
         # Disarm the alarm
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {"entity_id": alarm_entity, "code": "1234"},
             blocking=True,
@@ -183,7 +184,7 @@ async def test_last_triggered_attribute_persists_across_states(
         await hass.async_block_till_done()
 
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": alarm_entity, "mode": "away", "code": "1234"},
             blocking=True,
@@ -198,7 +199,7 @@ async def test_last_triggered_attribute_persists_across_states(
         )
 
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {"entity_id": alarm_entity, "code": "1234"},
             blocking=True,
@@ -233,14 +234,14 @@ async def test_last_triggered_attribute_updated_on_multiple_triggers(
         use_entry_delay=False,
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[door_sensor],
         entry_id="test_last_triggered_multiple",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -250,7 +251,7 @@ async def test_last_triggered_attribute_updated_on_multiple_triggers(
 
         # First trigger
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": alarm_entity, "mode": "away", "code": "1234"},
             blocking=True,
@@ -268,7 +269,7 @@ async def test_last_triggered_attribute_updated_on_multiple_triggers(
 
         # Disarm and reset for second trigger
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {"entity_id": alarm_entity, "code": "1234"},
             blocking=True,
@@ -287,7 +288,7 @@ async def test_last_triggered_attribute_updated_on_multiple_triggers(
         await cleanup_timers(hass)
 
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": alarm_entity, "mode": "away", "code": "1234"},
             blocking=True,
@@ -304,7 +305,7 @@ async def test_last_triggered_attribute_updated_on_multiple_triggers(
         assert second_trigger_time is not None
 
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {"entity_id": alarm_entity, "code": "1234"},
             blocking=True,

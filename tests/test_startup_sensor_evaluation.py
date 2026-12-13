@@ -1,3 +1,4 @@
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 """Test sensor evaluation on Home Assistant startup/restart."""
 
 from typing import Any
@@ -10,8 +11,8 @@ from tests.helpers import (
     advance_time,
     cleanup_timers,
     assert_alarm_state,
-    setup_alarmo_entry,
-    patch_alarmo_integration_dependencies,
+    setup_allarme_entry,
+    patch_allarme_integration_dependencies,
 )
 from tests.factories import AreaFactory, SensorFactory
 
@@ -63,7 +64,7 @@ async def test_sensor_open_on_startup_triggers_alarm(
         use_exit_delay=True,
         use_entry_delay=True,
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
@@ -78,7 +79,7 @@ async def test_sensor_open_on_startup_triggers_alarm(
         ],
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         # Set sensor to open BEFORE integration starts
         #   (simulates sensor opened while HA was down)
         hass.states.async_set(GENERIC_DOOR_SENSOR, "on")
@@ -102,7 +103,7 @@ async def test_sensor_open_on_startup_triggers_alarm(
 
         # Cleanup
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {
                 "entity_id": ALARM_ENTITY,
@@ -139,7 +140,7 @@ async def test_sensor_open_on_startup_immediate_trigger(
         use_exit_delay=True,
         use_entry_delay=False,  # No entry delay - immediate trigger
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
@@ -154,7 +155,7 @@ async def test_sensor_open_on_startup_immediate_trigger(
         ],
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         # Set sensor to open BEFORE integration starts
         hass.states.async_set(GENERIC_DOOR_SENSOR, "on")
         await hass.async_block_till_done()
@@ -171,7 +172,7 @@ async def test_sensor_open_on_startup_immediate_trigger(
 
         # Cleanup
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {
                 "entity_id": ALARM_ENTITY,
@@ -225,7 +226,7 @@ async def test_sensor_group_threshold_not_met_on_startup(
         ),
     ]
     sensor_groups = get_sensor_group()
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=sensors,
@@ -241,7 +242,7 @@ async def test_sensor_group_threshold_not_met_on_startup(
         ],
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         # Set only one sensor open BEFORE integration starts (threshold not met)
         hass.states.async_set(SENSOR_1, "on")  # Only 1 of 2 required sensors open
         hass.states.async_set(SENSOR_2, "off")
@@ -259,7 +260,7 @@ async def test_sensor_group_threshold_not_met_on_startup(
 
         # Cleanup
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {
                 "entity_id": ALARM_ENTITY,
@@ -300,7 +301,7 @@ async def test_sensor_transition_from_unknown_to_open_triggers_alarm(
         use_exit_delay=True,
         use_entry_delay=True,
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
@@ -315,7 +316,7 @@ async def test_sensor_transition_from_unknown_to_open_triggers_alarm(
         ],
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         # Set sensor to unknown BEFORE integration starts
         hass.states.async_set(GENERIC_DOOR_SENSOR, "unknown")
         await hass.async_block_till_done()
@@ -344,7 +345,7 @@ async def test_sensor_transition_from_unknown_to_open_triggers_alarm(
 
         # Cleanup
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {
                 "entity_id": ALARM_ENTITY,
@@ -382,7 +383,7 @@ async def test_sensor_transition_from_unknown_to_closed_does_not_trigger(
         use_exit_delay=True,
         use_entry_delay=True,
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
@@ -397,7 +398,7 @@ async def test_sensor_transition_from_unknown_to_closed_does_not_trigger(
         ],
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         # Set sensor to unknown BEFORE integration starts
         hass.states.async_set(GENERIC_DOOR_SENSOR, "unknown")
         await hass.async_block_till_done()
@@ -420,7 +421,7 @@ async def test_sensor_transition_from_unknown_to_closed_does_not_trigger(
 
         # Cleanup
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {
                 "entity_id": ALARM_ENTITY,
@@ -462,7 +463,7 @@ async def test_sensor_unknown_to_open_with_allow_open_does_not_trigger(
         use_exit_delay=True,
         use_entry_delay=True,
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
@@ -477,7 +478,7 @@ async def test_sensor_unknown_to_open_with_allow_open_does_not_trigger(
         ],
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         # Set sensor to unknown BEFORE integration starts
         hass.states.async_set(GENERIC_DOOR_SENSOR, "unknown")
         await hass.async_block_till_done()
@@ -501,7 +502,7 @@ async def test_sensor_unknown_to_open_with_allow_open_does_not_trigger(
 
         # Cleanup
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {
                 "entity_id": ALARM_ENTITY,
@@ -542,7 +543,7 @@ async def test_sensor_normal_open_after_unknown_still_triggers(
         use_exit_delay=True,
         use_entry_delay=True,
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
@@ -557,7 +558,7 @@ async def test_sensor_normal_open_after_unknown_still_triggers(
         ],
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         # Set sensor to unknown BEFORE integration starts
         hass.states.async_set(GENERIC_DOOR_SENSOR, "unknown")
         await hass.async_block_till_done()
@@ -591,7 +592,7 @@ async def test_sensor_normal_open_after_unknown_still_triggers(
 
         # Cleanup
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {
                 "entity_id": ALARM_ENTITY,
@@ -645,7 +646,7 @@ async def test_sensor_group_threshold_met_on_startup_triggers_alarm(
         ),
     ]
     sensor_groups = get_sensor_group()
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=sensors,
@@ -661,7 +662,7 @@ async def test_sensor_group_threshold_met_on_startup_triggers_alarm(
         ],
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         # Set both sensors open BEFORE integration starts (threshold met)
         hass.states.async_set(SENSOR_1, "on")  # Both sensors open
         hass.states.async_set(SENSOR_2, "on")
@@ -679,7 +680,7 @@ async def test_sensor_group_threshold_met_on_startup_triggers_alarm(
 
         # Cleanup
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {
                 "entity_id": ALARM_ENTITY,
@@ -716,7 +717,7 @@ async def test_sensor_closed_on_startup_no_trigger(
         use_exit_delay=True,
         use_entry_delay=True,
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
@@ -731,7 +732,7 @@ async def test_sensor_closed_on_startup_no_trigger(
         ],
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         # Set sensor closed BEFORE integration starts
         hass.states.async_set(GENERIC_DOOR_SENSOR, "off")
         await hass.async_block_till_done()
@@ -748,7 +749,7 @@ async def test_sensor_closed_on_startup_no_trigger(
 
         # Cleanup
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {
                 "entity_id": ALARM_ENTITY,
@@ -786,7 +787,7 @@ async def test_allow_open_sensor_on_startup_does_not_trigger(
         use_exit_delay=False,
         use_entry_delay=False,  # Immediate trigger to make test stricter
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
@@ -801,7 +802,7 @@ async def test_allow_open_sensor_on_startup_does_not_trigger(
         ],
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         # Set sensor to open BEFORE integration starts
         hass.states.async_set(GENERIC_DOOR_SENSOR, "on")
         await hass.async_block_till_done()
@@ -818,7 +819,7 @@ async def test_allow_open_sensor_on_startup_does_not_trigger(
 
         # Cleanup
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {
                 "entity_id": ALARM_ENTITY,
@@ -856,7 +857,7 @@ async def test_allow_open_sensor_closed_on_startup_stays_armed(
         use_exit_delay=True,
         use_entry_delay=True,
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
@@ -871,7 +872,7 @@ async def test_allow_open_sensor_closed_on_startup_stays_armed(
         ],
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         # Set sensor closed BEFORE integration starts
         hass.states.async_set(GENERIC_DOOR_SENSOR, "off")
         await hass.async_block_till_done()
@@ -888,7 +889,7 @@ async def test_allow_open_sensor_closed_on_startup_stays_armed(
 
         # Cleanup
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {
                 "entity_id": ALARM_ENTITY,

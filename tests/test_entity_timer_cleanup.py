@@ -1,3 +1,4 @@
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 """Removing an area entity must cancel its running timer."""
 
 from unittest.mock import MagicMock
@@ -5,22 +6,22 @@ from unittest.mock import MagicMock
 import pytest
 
 from tests.helpers import (
-    setup_alarmo_entry,
-    patch_alarmo_integration_dependencies,
+    setup_allarme_entry,
+    patch_allarme_integration_dependencies,
 )
 from tests.factories import AreaFactory
-from custom_components.alarmo import const
+from custom_components.allarme import const
 
 
 @pytest.mark.asyncio
 async def test_entity_timer_is_cancelled_on_removal(hass, enable_custom_integrations):
     """The timer callback must not survive an unload."""
     area = AreaFactory.create_area(area_id="area_1", name="Area")
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass, areas=[area], sensors=[], entry_id="timer_cleanup"
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 

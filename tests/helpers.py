@@ -1,4 +1,5 @@
-"""Helper functions for testing the Alarmo integration."""
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
+"""Helper functions for testing the Allarme integration."""
 
 import datetime
 from typing import Any
@@ -68,21 +69,23 @@ def create_default_sensor_config(
 
 
 @contextmanager
-def patch_alarmo_integration_dependencies(mock_storage_instance: Any):
-    """Patches common dependencies for setting up the Alarmo integration in tests."""
+def patch_allarme_integration_dependencies(mock_storage_instance: Any):
+    """Patches common dependencies for setting up the Allarme integration in tests."""
 
     async def mock_async_get_registry_for_patch(_: Any):
         return mock_storage_instance
 
     patches = [
         patch(
-            "custom_components.alarmo.async_get_registry",
+            "custom_components.allarme.async_get_registry",
             new=mock_async_get_registry_for_patch,
         ),
-        patch("custom_components.alarmo.panel.async_register_panel", return_value=None),
-        patch("custom_components.alarmo.card.async_register_card", return_value=None),
         patch(
-            "custom_components.alarmo.websockets.async_register_websockets",
+            "custom_components.allarme.panel.async_register_panel", return_value=None
+        ),
+        patch("custom_components.allarme.card.async_register_card", return_value=None),
+        patch(
+            "custom_components.allarme.websockets.async_register_websockets",
             return_value=None,
         ),
         patch(
@@ -103,15 +106,15 @@ def patch_alarmo_integration_dependencies(mock_storage_instance: Any):
             p.stop()
 
 
-def make_alarmo_entry(
+def make_allarme_entry(
     entry_id: str = "test_entry",
     version: int = 1,
     options: dict[str, Any] | None = None,
 ) -> MockConfigEntry:
-    """Create a MockConfigEntry for Alarmo with common defaults."""
+    """Create a MockConfigEntry for Allarme with common defaults."""
     return MockConfigEntry(
-        domain="alarmo",
-        data={"title": "Alarmo"},
+        domain="allarme",
+        data={"title": "Allarme"},
         options=options or {},
         entry_id=entry_id,
         version=version,
@@ -141,7 +144,7 @@ async def cleanup_timers(hass: Any) -> None:
     await advance_time(hass, 300)  # 5 minutes
 
 
-def setup_alarmo_entry(
+def setup_allarme_entry(
     hass: Any,
     areas: list[dict[str, Any]],
     sensors: list[dict[str, Any]],
@@ -159,6 +162,6 @@ def setup_alarmo_entry(
     )
     if users is not None:
         storage.users = users
-    entry = make_alarmo_entry(entry_id=entry_id)
+    entry = make_allarme_entry(entry_id=entry_id)
     entry.add_to_hass(hass)
     return storage, entry

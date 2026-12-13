@@ -1,3 +1,4 @@
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 """Test environmental sensors that should always trigger the alarm regardless of arm state."""  # noqa E501
 
 from typing import Any
@@ -8,8 +9,8 @@ from tests.helpers import (
     advance_time,
     cleanup_timers,
     assert_alarm_state,
-    setup_alarmo_entry,
-    patch_alarmo_integration_dependencies,
+    setup_allarme_entry,
+    patch_allarme_integration_dependencies,
 )
 from tests.factories import AreaFactory, SensorFactory
 
@@ -78,10 +79,10 @@ async def test_environmental_sensor_disarmed_state(
     """Test that environmental sensors trigger alarm when system is disarmed."""
     area = AreaFactory.create_area(area_id="area_1", name="Test Area 1")
     sensors = get_environmental_sensors()
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass, areas=[area], sensors=sensors, entry_id="test_environmental_sensors"
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         for sensor_id in get_all_sensors():
@@ -97,7 +98,7 @@ async def test_environmental_sensor_disarmed_state(
         assert SMOKE_SENSOR in str(state.attributes.get("open_sensors"))
         await cleanup_timers(hass)
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {"entity_id": ALARM_ENTITY, "code": "1234"},
             blocking=True,
@@ -114,7 +115,7 @@ async def test_environmental_sensor_disarmed_state(
         assert CO_SENSOR in str(state.attributes.get("open_sensors"))
         await cleanup_timers(hass)
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {"entity_id": ALARM_ENTITY, "code": "1234"},
             blocking=True,
@@ -129,17 +130,17 @@ async def test_environmental_sensor_armed_state(
     """Test that environmental sensors trigger alarm when system is armed."""
     area = AreaFactory.create_area(area_id="area_1", name="Test Area 1")
     sensors = get_environmental_sensors()
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass, areas=[area], sensors=sensors, entry_id="test_environmental_sensors"
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         for sensor_id in get_all_sensors():
             hass.states.async_set(sensor_id, "off")
             await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234", "mode": "away"},
             blocking=True,
@@ -157,7 +158,7 @@ async def test_environmental_sensor_armed_state(
         assert WATER_SENSOR in str(state.attributes.get("open_sensors"))
         await cleanup_timers(hass)
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {"entity_id": ALARM_ENTITY, "code": "1234"},
             blocking=True,
@@ -172,15 +173,15 @@ async def test_all_environmental_sensors(
     """Test all types of environmental sensors to verify they all trigger the alarm."""
     area = AreaFactory.create_area(area_id="area_1", name="Test Area 1")
     sensors = get_environmental_sensors()
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass, areas=[area], sensors=sensors, entry_id="test_environmental_sensors"
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         for sensor_id in get_all_sensors():
             await hass.services.async_call(
-                "alarmo",
+                "allarme",
                 "disarm",
                 {"entity_id": ALARM_ENTITY, "code": "1234"},
                 blocking=True,
@@ -202,7 +203,7 @@ async def test_all_environmental_sensors(
             )
             await cleanup_timers(hass)
             await hass.services.async_call(
-                "alarmo",
+                "allarme",
                 "disarm",
                 {"entity_id": ALARM_ENTITY, "code": "1234"},
                 blocking=True,
@@ -217,10 +218,10 @@ async def test_environmental_sensor_multiple_arm_modes(
     """Test environmental sensors trigger in all arm modes."""
     area = AreaFactory.create_area(area_id="area_1", name="Test Area 1")
     sensors = get_environmental_sensors()
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass, areas=[area], sensors=sensors, entry_id="test_environmental_sensors"
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         arm_modes = ["away", "home"]
@@ -229,14 +230,14 @@ async def test_environmental_sensor_multiple_arm_modes(
                 hass.states.async_set(sensor_id, "off")
                 await hass.async_block_till_done()
             await hass.services.async_call(
-                "alarmo",
+                "allarme",
                 "disarm",
                 {"entity_id": ALARM_ENTITY, "code": "1234"},
                 blocking=True,
             )
             await hass.async_block_till_done()
             await hass.services.async_call(
-                "alarmo",
+                "allarme",
                 "arm",
                 {"entity_id": ALARM_ENTITY, "code": "1234", "mode": mode},
                 blocking=True,
@@ -255,7 +256,7 @@ async def test_environmental_sensor_multiple_arm_modes(
             )
             await cleanup_timers(hass)
             await hass.services.async_call(
-                "alarmo",
+                "allarme",
                 "disarm",
                 {"entity_id": ALARM_ENTITY, "code": "1234"},
                 blocking=True,

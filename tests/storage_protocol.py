@@ -1,10 +1,11 @@
-"""Storage protocol for Alarmo."""
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
+"""Storage protocol for Allarme."""
 
 from typing import Any
 
 
 class StorageProtocol:
-    """Storage protocol for Alarmo."""
+    """Storage protocol for Allarme."""
 
     async def async_load(self) -> dict[str, Any]:
         """Load data from storage."""

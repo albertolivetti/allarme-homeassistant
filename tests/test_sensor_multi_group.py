@@ -1,3 +1,4 @@
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 """Test that a sensor can belong to more than one sensor group at once."""
 
 from typing import Any
@@ -8,8 +9,8 @@ from tests.helpers import (
     advance_time,
     cleanup_timers,
     assert_alarm_state,
-    setup_alarmo_entry,
-    patch_alarmo_integration_dependencies,
+    setup_allarme_entry,
+    patch_allarme_integration_dependencies,
 )
 from tests.factories import AreaFactory, SensorFactory, SensorGroupFactory
 
@@ -70,7 +71,7 @@ async def _arm_away(hass: Any, area: dict[str, Any]) -> None:
     hass.states.async_set(ALARM_ENTITY, "disarmed")
     await hass.async_block_till_done()
     await hass.services.async_call(
-        "alarmo",
+        "allarme",
         "arm",
         {"entity_id": ALARM_ENTITY, "code": "1234", "mode": "away"},
         blocking=True,
@@ -82,7 +83,7 @@ async def _arm_away(hass: Any, area: dict[str, Any]) -> None:
 
 async def _disarm(hass: Any) -> None:
     await hass.services.async_call(
-        "alarmo",
+        "allarme",
         "disarm",
         {"entity_id": ALARM_ENTITY, "code": "1234"},
         blocking=True,
@@ -97,7 +98,7 @@ async def test_shared_sensor_triggers_with_either_group_partner(
 ) -> None:
     """SENSOR_SHARED must corroborate independently with A and with B."""
     area = AreaFactory.create_area(area_id="area_1", name="Test Area 1")
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=get_sensors(),
@@ -105,7 +106,7 @@ async def test_shared_sensor_triggers_with_either_group_partner(
         sensor_groups=get_sensor_groups(),
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         for eid in [SENSOR_SHARED, SENSOR_A, SENSOR_B]:
@@ -145,7 +146,7 @@ async def test_unrelated_group_partners_do_not_cross_corroborate(
 ) -> None:
     """A and B are not in a shared group, so tripping both must not trigger."""
     area = AreaFactory.create_area(area_id="area_1", name="Test Area 1")
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=get_sensors(),
@@ -153,7 +154,7 @@ async def test_unrelated_group_partners_do_not_cross_corroborate(
         sensor_groups=get_sensor_groups(),
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         for eid in [SENSOR_SHARED, SENSOR_A, SENSOR_B]:

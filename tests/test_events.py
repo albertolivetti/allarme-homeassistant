@@ -1,4 +1,5 @@
-"""Test alarmo events."""
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
+"""Test allarme events."""
 
 from typing import Any
 
@@ -10,11 +11,11 @@ from tests.helpers import (
     advance_time,
     cleanup_timers,
     assert_alarm_state,
-    setup_alarmo_entry,
-    patch_alarmo_integration_dependencies,
+    setup_allarme_entry,
+    patch_allarme_integration_dependencies,
 )
 from tests.factories import AreaFactory, SensorFactory
-from custom_components.alarmo import const
+from custom_components.allarme import const
 
 # Test constants
 ALARM_ENTITY = "alarm_control_panel.test_area_1"
@@ -34,17 +35,17 @@ EXPECTED_NO_EVENTS = 0
 async def test_failed_to_arm_event_fired_when_sensor_blocks_arming(
     hass: Any, enable_custom_integrations: Any
 ) -> None:
-    """Test that alarmo_failed_to_arm event is fired when a sensor blocks arming."""
+    """Test that allarme_failed_to_arm event is fired when a sensor blocks arming."""
     # Set up event capture
     events: list[Event] = []
     exit_delay = LONG_EXIT_DELAY
 
     def capture_event(event: Event) -> None:
-        """Capture the alarmo_failed_to_arm event."""
+        """Capture the allarme_failed_to_arm event."""
         events.append(event)
 
-    # Listen for the alarmo_failed_to_arm event
-    hass.bus.async_listen("alarmo_failed_to_arm", capture_event)
+    # Listen for the allarme_failed_to_arm event
+    hass.bus.async_listen("allarme_failed_to_arm", capture_event)
 
     # Create area with exit delay
     area = AreaFactory.create_area(
@@ -66,15 +67,15 @@ async def test_failed_to_arm_event_fired_when_sensor_blocks_arming(
         auto_bypass=False,  # Don't auto-bypass
     )
 
-    # Set up the Alarmo entry
-    storage, entry = setup_alarmo_entry(
+    # Set up the Allarme entry
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[blocking_sensor],
         entry_id="test_failed_to_arm_event",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -92,7 +93,7 @@ async def test_failed_to_arm_event_fired_when_sensor_blocks_arming(
 
         # Try to arm the alarm - this should fail due to the open sensor
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": ALARM_CODE},
             blocking=True,
@@ -104,7 +105,7 @@ async def test_failed_to_arm_event_fired_when_sensor_blocks_arming(
 
         assert_alarm_state(hass, ALARM_ENTITY, "disarmed")
 
-        # Verify that the alarmo_failed_to_arm event was fired
+        # Verify that the allarme_failed_to_arm event was fired
         assert len(events) == EXPECTED_SINGLE_EVENT, (
             f"Expected {EXPECTED_SINGLE_EVENT} event, got {len(events)}"
         )
@@ -136,15 +137,15 @@ async def test_failed_to_arm_event_fired_when_sensor_blocks_arming(
 async def test_failed_to_arm_event_with_multiple_blocking_sensors(
     hass: Any, enable_custom_integrations: Any
 ) -> None:
-    """Test that alarmo_failed_to_arm event includes all blocking sensors."""
+    """Test that allarme_failed_to_arm event includes all blocking sensors."""
     events: list[Event] = []
 
     def capture_event(event: Event) -> None:
-        """Capture the alarmo_failed_to_arm event."""
+        """Capture the allarme_failed_to_arm event."""
         events.append(event)
 
-    # Listen for the alarmo_failed_to_arm event
-    hass.bus.async_listen("alarmo_failed_to_arm", capture_event)
+    # Listen for the allarme_failed_to_arm event
+    hass.bus.async_listen("allarme_failed_to_arm", capture_event)
 
     sensor1 = "binary_sensor.door_1"
     sensor2 = "binary_sensor.window_1"
@@ -178,14 +179,14 @@ async def test_failed_to_arm_event_with_multiple_blocking_sensors(
         ),
     ]
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=sensors,
         entry_id="test_multiple_blocking_sensors",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -198,7 +199,7 @@ async def test_failed_to_arm_event_with_multiple_blocking_sensors(
 
         # Try to arm - should fail immediately since both sensors are open
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": ALARM_CODE},
             blocking=True,
@@ -208,7 +209,7 @@ async def test_failed_to_arm_event_with_multiple_blocking_sensors(
         # Since there's no exit delay and sensors are blocking, should remain disarmed
         assert_alarm_state(hass, ALARM_ENTITY, "disarmed")
 
-        # Verify that the alarmo_failed_to_arm event was fired
+        # Verify that the allarme_failed_to_arm event was fired
         assert len(events) == EXPECTED_SINGLE_EVENT, (
             f"Expected {EXPECTED_SINGLE_EVENT} event, got {len(events)}"
         )
@@ -232,16 +233,16 @@ async def test_failed_to_arm_event_with_multiple_blocking_sensors(
 async def test_no_failed_to_arm_event_when_arming_succeeds(
     hass: Any, enable_custom_integrations: Any
 ) -> None:
-    """Test that no alarmo_failed_to_arm event is fired when arming succeeds."""
+    """Test that no allarme_failed_to_arm event is fired when arming succeeds."""
     events: list[Event] = []
     exit_delay = SHORT_EXIT_DELAY
 
     def capture_event(event: Event) -> None:
-        """Capture the alarmo_failed_to_arm event."""
+        """Capture the allarme_failed_to_arm event."""
         events.append(event)
 
-    # Listen for the alarmo_failed_to_arm event
-    hass.bus.async_listen("alarmo_failed_to_arm", capture_event)
+    # Listen for the allarme_failed_to_arm event
+    hass.bus.async_listen("allarme_failed_to_arm", capture_event)
 
     area = AreaFactory.create_area(
         area_id=AREA_ID,
@@ -261,15 +262,15 @@ async def test_no_failed_to_arm_event_when_arming_succeeds(
         use_entry_delay=True,
     )
 
-    # Set up the Alarmo entry
-    storage, entry = setup_alarmo_entry(
+    # Set up the Allarme entry
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor],
         entry_id="test_no_failed_event",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -281,7 +282,7 @@ async def test_no_failed_to_arm_event_when_arming_succeeds(
 
         # Arm the alarm - should succeed
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": ALARM_CODE},
             blocking=True,
@@ -338,19 +339,19 @@ async def test_backend_arm_event_dispatched_on_arming(
         use_entry_delay=True,
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[door_sensor],
         entry_id="test_backend_arm_event",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
         # Connect to backend dispatcher events
-        async_dispatcher_connect(hass, "alarmo_event", capture_backend_event)
+        async_dispatcher_connect(hass, "allarme_event", capture_backend_event)
 
         hass.states.async_set(ALARM_ENTITY, "disarmed")
         hass.states.async_set("binary_sensor.front_door", "off")
@@ -360,7 +361,7 @@ async def test_backend_arm_event_dispatched_on_arming(
 
         # Arm the alarm
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": ALARM_CODE, "mode": "away"},
             blocking=True,
@@ -423,25 +424,25 @@ async def test_backend_disarm_event_dispatched_on_disarming(
         use_entry_delay=True,
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[door_sensor],
         entry_id="test_backend_disarm_event",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-        async_dispatcher_connect(hass, "alarmo_event", capture_backend_event)
+        async_dispatcher_connect(hass, "allarme_event", capture_backend_event)
 
         hass.states.async_set(ALARM_ENTITY, "disarmed")
         hass.states.async_set("binary_sensor.front_door", "off")
         await hass.async_block_till_done()
 
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": ALARM_CODE, "mode": "away"},
             blocking=True,
@@ -455,7 +456,7 @@ async def test_backend_disarm_event_dispatched_on_disarming(
 
         # Now disarm the alarm
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {"entity_id": ALARM_ENTITY, "code": ALARM_CODE},
             blocking=True,
@@ -516,25 +517,25 @@ async def test_backend_trigger_event_dispatched_on_triggering(
         use_entry_delay=True,
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[door_sensor],
         entry_id="test_backend_trigger_event",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-        async_dispatcher_connect(hass, "alarmo_event", capture_backend_event)
+        async_dispatcher_connect(hass, "allarme_event", capture_backend_event)
 
         hass.states.async_set(ALARM_ENTITY, "disarmed")
         hass.states.async_set("binary_sensor.front_door", "off")
         await hass.async_block_till_done()
 
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": ALARM_CODE, "mode": "away"},
             blocking=True,
@@ -585,7 +586,7 @@ async def test_backend_trigger_event_dispatched_on_triggering(
 
         # Disarm the alarm to clear any remaining timers before cleanup
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {"entity_id": ALARM_ENTITY, "code": ALARM_CODE},
             blocking=True,

@@ -1,12 +1,12 @@
 *.DS_Store
-custom_components/alarmo/__pycache__/*
+custom_components/allarme/__pycache__/*
 .vscode
-custom_components/alarmo/frontend/node_modules
-custom_components/alarmo/card/node_modules
+custom_components/allarme/frontend/node_modules
+custom_components/allarme/card/node_modules
 ._*
 README.html
 package-lock.json
-custom_components/alarmo/__pycache__/*
+custom_components/allarme/__pycache__/*
 *__pycache__**
 *.pyc
 .coverage

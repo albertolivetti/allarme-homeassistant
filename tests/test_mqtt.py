@@ -1,3 +1,4 @@
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 """Test MQTT command handling."""
 
 import json
@@ -6,8 +7,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.alarmo import const
-from custom_components.alarmo.mqtt import ATTR_MQTT, MqttHandler
+from custom_components.allarme import const
+from custom_components.allarme.mqtt import ATTR_MQTT, MqttHandler
 
 
 @pytest.mark.asyncio

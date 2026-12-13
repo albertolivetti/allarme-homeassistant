@@ -1,3 +1,4 @@
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 on:
   release:
     types: [published]
@@ -15,12 +16,12 @@ jobs:
 
       - name: Patch manifest and zip
         run: |
-          sed -i 's/v0.0.0/${{ steps.version.outputs.version }}/' custom_components/alarmo/manifest.json
+          sed -i 's/v0.0.0/${{ steps.version.outputs.version }}/' custom_components/allarme/manifest.json
         
-          cd custom_components/alarmo/
-          zip ../../alarmo.zip ./* frontend/dist/* -x '.*'
+          cd custom_components/allarme/
+          zip ../../allarme.zip ./* frontend/dist/* -x '.*'
       - uses: JasonEtco/upload-to-release@master
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          args: ./alarmo.zip application/zip
+          args: ./allarme.zip application/zip

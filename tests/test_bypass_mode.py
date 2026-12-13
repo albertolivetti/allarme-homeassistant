@@ -1,3 +1,4 @@
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 """Test bypass mode."""
 
 from typing import Any
@@ -7,8 +8,8 @@ import pytest
 from tests.helpers import (
     advance_time,
     assert_alarm_state,
-    setup_alarmo_entry,
-    patch_alarmo_integration_dependencies,
+    setup_allarme_entry,
+    patch_allarme_integration_dependencies,
 )
 from tests.factories import AreaFactory, SensorFactory
 
@@ -65,13 +66,13 @@ async def test_auto_bypass_true_integration(
             use_entry_delay=True,
         ),
     ]
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area_1, area_2],
         sensors=sensors,
         entry_id="test_bypass_mode_true_integration",
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         for eid in [bypass_sensor, block_sensor, block_sensor2, block_sensor3]:
@@ -80,7 +81,7 @@ async def test_auto_bypass_true_integration(
         hass.states.async_set(bypass_sensor, "on")
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": alarm_entity, "code": "1234"},
             blocking=True,
@@ -124,19 +125,19 @@ async def test_auto_bypass_false_single_sensor(
             use_entry_delay=True,
         ),
     ]
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area_1],
         sensors=sensors,
         entry_id="test_bypass_mode_false_single_sensor",
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(block_sensor, "on")
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": alarm_entity, "code": "1234"},
             blocking=True,
@@ -202,13 +203,13 @@ async def test_auto_bypass_false_multiple_areas_exit_delay(
             use_entry_delay=True,
         ),
     ]
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area_1, area_2],
         sensors=sensors,
         entry_id="test_bypass_mode_false_multiple_areas",
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(block_sensor, "on")  # area_1
@@ -216,7 +217,7 @@ async def test_auto_bypass_false_multiple_areas_exit_delay(
         await hass.async_block_till_done()
         for area_entity in [alarm_entity_1, alarm_entity_2]:
             await hass.services.async_call(
-                "alarmo",
+                "allarme",
                 "arm",
                 {"entity_id": area_entity, "code": "1234"},
                 blocking=True,
@@ -252,13 +253,13 @@ async def test_auto_bypass_modes_not_matched(
             modes=["armed_away", "armed_home"],
         )
     ]
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area_1],
         sensors=sensors,
         entry_id="test_auto_bypass_modes_not_matched",
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(bypass_sensor, "off")
@@ -266,7 +267,7 @@ async def test_auto_bypass_modes_not_matched(
         hass.states.async_set(bypass_sensor, "on")
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": alarm_entity, "code": "1234", "mode": "home"},
             blocking=True,
@@ -301,13 +302,13 @@ async def test_auto_bypass_multiple_modes(
             modes=["armed_away", "armed_home"],
         )
     ]
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area_1],
         sensors=sensors,
         entry_id="test_auto_bypass_multiple_modes",
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(bypass_sensor, "off")
@@ -316,7 +317,7 @@ async def test_auto_bypass_multiple_modes(
         await hass.async_block_till_done()
         for mode in ["away", "home"]:
             await hass.services.async_call(
-                "alarmo",
+                "allarme",
                 "arm",
                 {"entity_id": alarm_entity, "code": "1234", "mode": mode},
                 blocking=True,
@@ -330,7 +331,7 @@ async def test_auto_bypass_multiple_modes(
             assert "bypassed_sensors" in state.attributes
             assert bypass_sensor in state.attributes["bypassed_sensors"]
             await hass.services.async_call(
-                "alarmo",
+                "allarme",
                 "disarm",
                 {"entity_id": alarm_entity, "code": "1234"},
                 blocking=True,
@@ -363,10 +364,10 @@ async def test_auto_bypass_empty_modes(
             modes=["armed_away", "armed_home"],
         )
     ]
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass, areas=[area_1], sensors=sensors, entry_id="test_auto_bypass_empty_modes"
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(bypass_sensor, "off")
@@ -374,7 +375,7 @@ async def test_auto_bypass_empty_modes(
         hass.states.async_set(bypass_sensor, "on")
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": alarm_entity, "code": "1234", "mode": "away"},
             blocking=True,

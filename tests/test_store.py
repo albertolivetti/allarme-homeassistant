@@ -1,18 +1,19 @@
-"""Tests for Alarmo storage loading."""
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
+"""Tests for Allarme storage loading."""
 
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from custom_components.alarmo.store import AlarmoStorage
+from custom_components.allarme.store import AllarmeStorage
 
 
 @pytest.mark.asyncio
 async def test_async_load_area_modes_with_missing_keys(hass: Any) -> None:
     """Area modes stored with missing keys must load instead of raising.
 
-    Regression for a ``KeyError`` in ``AlarmoStorage.async_load``: area modes
+    Regression for a ``KeyError`` in ``AllarmeStorage.async_load``: area modes
     were rebuilt with unconditional ``config["trigger_time"]`` (and enabled/
     exit_time/entry_time). ``trigger_time`` is ``vol.Optional`` in the area
     schema, and a disabled mode is persisted without it, so on the next load
@@ -53,7 +54,7 @@ async def test_async_load_area_modes_with_missing_keys(hass: Any) -> None:
         ],
     }
 
-    storage = AlarmoStorage(hass)
+    storage = AllarmeStorage(hass)
 
     with patch.object(
         storage._store, "async_load", AsyncMock(return_value=stored_data)

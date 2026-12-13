@@ -1,4 +1,4 @@
-# Alarmo Testing Guide
+# Allarme Testing Guide
 
 ## To Run the Tests
 

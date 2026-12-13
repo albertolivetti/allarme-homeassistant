@@ -1,3 +1,4 @@
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 """test_trigger_timeout_behavior.py
 
 Tests for alarm behavior after trigger timeout expires.
@@ -16,8 +17,8 @@ from tests.helpers import (
     advance_time,
     cleanup_timers,
     assert_alarm_state,
-    setup_alarmo_entry,
-    patch_alarmo_integration_dependencies,
+    setup_allarme_entry,
+    patch_allarme_integration_dependencies,
 )
 from tests.factories import AreaFactory, SensorFactory
 
@@ -52,14 +53,14 @@ async def test_ignore_blocking_sensors_after_trigger_enabled_re_arms_with_open_s
         allow_open=False,  # Not allowed to be open during normal arming
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
         entry_id="test_ignore_blocking_enabled",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -70,7 +71,7 @@ async def test_ignore_blocking_sensors_after_trigger_enabled_re_arms_with_open_s
 
         # Arm the alarm
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": alarm_entity, "code": "1234"},
             blocking=True,
@@ -131,14 +132,14 @@ async def test_ignore_blocking_sensors_after_trigger_multiple_sensors(
         allow_open=False,
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[door_config, window_config],
         entry_id="test_ignore_blocking_multiple_sensors",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -150,7 +151,7 @@ async def test_ignore_blocking_sensors_after_trigger_multiple_sensors(
 
         # Arm the alarm
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": alarm_entity, "code": "1234"},
             blocking=True,
@@ -209,14 +210,14 @@ async def test_default_behavior_disabled_goes_to_disarmed_with_open_sensors(
         allow_open=False,  # Not allowed to be open during normal arming
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
         entry_id="test_default_behavior_disabled",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -227,7 +228,7 @@ async def test_default_behavior_disabled_goes_to_disarmed_with_open_sensors(
 
         # Arm the alarm
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": alarm_entity, "code": "1234"},
             blocking=True,
@@ -281,14 +282,14 @@ async def test_default_behavior_disabled_re_arms_with_closed_sensors(
         allow_open=False,  # Not allowed to be open during normal arming
     )
 
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
         entry_id="test_default_behavior_closed_sensors",
     )
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -299,7 +300,7 @@ async def test_default_behavior_disabled_re_arms_with_closed_sensors(
 
         # Arm the alarm
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": alarm_entity, "code": "1234"},
             blocking=True,

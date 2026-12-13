@@ -1,3 +1,4 @@
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 """Test sensor groups functionality."""
 
 from typing import Any
@@ -8,8 +9,8 @@ from tests.helpers import (
     advance_time,
     cleanup_timers,
     assert_alarm_state,
-    setup_alarmo_entry,
-    patch_alarmo_integration_dependencies,
+    setup_allarme_entry,
+    patch_allarme_integration_dependencies,
 )
 from tests.factories import AreaFactory, SensorFactory
 
@@ -70,14 +71,14 @@ async def test_single_sensor_in_group_does_not_trigger(
         ),
     ]
     sensor_groups = get_sensor_group()
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=sensors,
         entry_id="test_sensor_groups",
         sensor_groups=sensor_groups,
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -92,7 +93,7 @@ async def test_single_sensor_in_group_does_not_trigger(
         )  # Ensure it starts from disarmed
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {
                 "entity_id": ALARM_ENTITY,
@@ -119,7 +120,7 @@ async def test_single_sensor_in_group_does_not_trigger(
 
         # Cleanup
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {
                 "entity_id": ALARM_ENTITY,
@@ -169,7 +170,7 @@ async def test_two_sensors_in_group_trigger_within_timeout_triggers_alarm(
         ),
     ]
     sensor_groups = get_sensor_group()
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=sensors,
@@ -182,7 +183,7 @@ async def test_two_sensors_in_group_trigger_within_timeout_triggers_alarm(
     delay_before_s2_trigger = sensor_group_timeout // 2
     propagation_time = 1  # Time for S2 state to set and group to react
 
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         for eid in [SENSOR_1, SENSOR_2]:
@@ -197,7 +198,7 @@ async def test_two_sensors_in_group_trigger_within_timeout_triggers_alarm(
         hass.states.async_set(ALARM_ENTITY, "disarmed")
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234"},
             blocking=True,
@@ -221,7 +222,7 @@ async def test_two_sensors_in_group_trigger_within_timeout_triggers_alarm(
 
         # Cleanup
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {"entity_id": ALARM_ENTITY, "code": "1234"},
             blocking=True,
@@ -268,14 +269,14 @@ async def test_two_sensors_in_group_trigger_outside_timeout_does_not_trigger(
         ),
     ]
     sensor_groups = get_sensor_group()
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=sensors,
         entry_id="test_sensor_groups",
         sensor_groups=sensor_groups,
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -291,7 +292,7 @@ async def test_two_sensors_in_group_trigger_outside_timeout_does_not_trigger(
         )  # Ensure it starts from disarmed
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             # Use the default code from UserFactory and arm 'away'
             {"entity_id": ALARM_ENTITY, "code": "1234", "mode": "away"},
@@ -321,7 +322,7 @@ async def test_two_sensors_in_group_trigger_outside_timeout_does_not_trigger(
 
         # Cleanup
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "disarm",
             {"entity_id": ALARM_ENTITY, "code": "1234"},
             blocking=True,

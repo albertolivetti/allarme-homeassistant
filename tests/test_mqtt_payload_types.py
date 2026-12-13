@@ -1,8 +1,9 @@
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 """MQTT payload values must be validated before they reach the alarm."""
 
 import pytest
 
-from custom_components.alarmo.mqtt import _parse_bool, _parse_code
+from custom_components.allarme.mqtt import _parse_bool, _parse_code
 
 
 @pytest.mark.parametrize(

@@ -1,6 +1,6 @@
 [project]
-name = "alarmo"
-version = "1.10.12"
+name = "allarme"
+version = "0.1.0"
 description = "an alarm system integration for Home Assistant."
 readme = "README.md"
 requires-python = "==3.13.2"

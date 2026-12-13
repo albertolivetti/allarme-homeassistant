@@ -1,6 +1,7 @@
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 """test_basic_features.py.
 
-General feature tests for Alarmo (arming, disarming, state transitions, event firing).
+General feature tests for Allarme (arming, disarming, state transitions, event firing).
 """
 
 from typing import Any, cast
@@ -11,8 +12,8 @@ from tests.helpers import (
     advance_time,
     cleanup_timers,
     assert_alarm_state,
-    setup_alarmo_entry,
-    patch_alarmo_integration_dependencies,
+    setup_allarme_entry,
+    patch_allarme_integration_dependencies,
 )
 from tests.factories import AreaFactory, SensorFactory
 
@@ -47,17 +48,17 @@ async def test_arm_immediate_arms_right_away_with_allow_open(
         armed_away_enabled=True,
     )
     sensor_config = SensorFactory.create_door_sensor(entity_id=sensor, allow_open=True)
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass, areas=[area], sensors=[sensor_config], entry_id="test_immediate_arm"
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(alarm_entity, "disarmed")
         hass.states.async_set(sensor, "on")
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": alarm_entity, "code": "1234"},
             blocking=True,
@@ -79,20 +80,20 @@ async def test_arm_away_from_disarmed(hass: Any, enable_custom_integrations: Any
     default_armed_away_exit_time = 10
     area = AreaFactory.create_area(area_id="area_1")
     sensor_config = SensorFactory.create_door_sensor(entity_id=sensor)
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
         entry_id="test_arm_away_from_disarmed",
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set("alarm_control_panel.test_area_1", "disarmed")
         hass.states.async_set(sensor, "off")
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": "alarm_control_panel.test_area_1", "code": "1234"},
             blocking=True,
@@ -138,20 +139,20 @@ async def test_disarm_from_armed_away(hass: Any, enable_custom_integrations: Any
     default_armed_away_exit_time = 10
     area = AreaFactory.create_area(area_id="area_1")
     sensor_config = SensorFactory.create_door_sensor(entity_id=sensor)
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
         entry_id="test_disarm_from_armed_away",
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     hass.states.async_set("alarm_control_panel.test_area_1", "disarmed")
     hass.states.async_set(sensor, "off")
     await hass.async_block_till_done()
     await hass.services.async_call(
-        "alarmo",
+        "allarme",
         "arm",
         {"entity_id": "alarm_control_panel.test_area_1", "code": "1234"},
         blocking=True,
@@ -160,7 +161,7 @@ async def test_disarm_from_armed_away(hass: Any, enable_custom_integrations: Any
     state = hass.states.get("alarm_control_panel.test_area_1")
     assert state.state in ["arming", "armed_away"]
     await hass.services.async_call(
-        "alarmo",
+        "allarme",
         "disarm",
         {"entity_id": "alarm_control_panel.test_area_1", "code": "1234"},
         blocking=True,
@@ -185,20 +186,20 @@ async def test_arm_home_from_disarmed(hass: Any, enable_custom_integrations: Any
     sensor_config = SensorFactory.create_door_sensor(
         entity_id=sensor, modes=["armed_home"], use_exit_delay=False
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
         entry_id="test_arm_home_from_disarmed",
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set("alarm_control_panel.test_area_1", "disarmed")
         hass.states.async_set(sensor, "off")
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {
                 "entity_id": "alarm_control_panel.test_area_1",
@@ -218,20 +219,20 @@ async def test_arm_with_invalid_code(hass: Any, enable_custom_integrations: Any)
     # Using default AreaFactory, no specific times needed for this test logic
     area = AreaFactory.create_area(area_id="area_1")
     sensor_config = SensorFactory.create_door_sensor(entity_id=sensor)
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
         entry_id="test_arm_with_invalid_code",
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set("alarm_control_panel.test_area_1", "disarmed")
         hass.states.async_set(sensor, "off")
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": "alarm_control_panel.test_area_1", "code": "wrongcode"},
             blocking=True,
@@ -258,19 +259,19 @@ async def test_armed_away_entry_delay_and_trigger(
     sensor_config = SensorFactory.create_door_sensor(
         entity_id=sensor, use_exit_delay=False, use_entry_delay=True
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
         entry_id="test_armed_away_entry_delay_and_trigger",
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(ALARM_ENTITY, "disarmed")
         hass.states.async_set(sensor, "off")
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234"},
             blocking=True,
@@ -309,19 +310,19 @@ async def test_arm_with_exit_delay_and_allow_open(
     sensor_config = SensorFactory.create_door_sensor(
         entity_id=sensor, allow_open=True, use_exit_delay=True, use_entry_delay=True
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
         entry_id="test_arm_with_exit_delay_and_allow_open",
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(ALARM_ENTITY, "disarmed")
         hass.states.async_set(sensor, "on")
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234"},
             blocking=True,
@@ -348,10 +349,10 @@ async def test_sensor_always_on_triggers_when_disarmed(
     sensor_config = SensorFactory.create_door_sensor(
         entity_id=sensor, always_on=True, use_exit_delay=False, use_entry_delay=False
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass, areas=[area], sensors=[sensor_config], entry_id="test_always_on_sensor"
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(ALARM_ENTITY, "disarmed")
@@ -380,19 +381,19 @@ async def test_arm_away_with_exit_delay(hass: Any, enable_custom_integrations: A
     sensor_config = SensorFactory.create_door_sensor(
         entity_id=sensor, use_exit_delay=True, use_entry_delay=True
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
         entry_id="test_arm_away_with_exit_delay",
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(ALARM_ENTITY, "disarmed")
         hass.states.async_set(sensor, "off")
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234"},
             blocking=True,
@@ -421,19 +422,19 @@ async def test_arm_blocked_with_triggered_sensor_and_no_allow_open(
     sensor_config = SensorFactory.create_door_sensor(
         entity_id=sensor, allow_open=False, use_exit_delay=True, use_entry_delay=True
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
         entry_id="test_arm_blocked_with_triggered_sensor_and_no_allow_open",
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(ALARM_ENTITY, "disarmed")
         hass.states.async_set(sensor, "on")
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234"},
             blocking=True,
@@ -463,20 +464,20 @@ async def test_sensor_trigger_unavailable(hass: Any, enable_custom_integrations:
         use_exit_delay=False,
         use_entry_delay=False,
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
         entry_id="test_sensor_trigger_unavailable",
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(ALARM_ENTITY, "disarmed")
         hass.states.async_set(sensor, "off")
         await hass.async_block_till_done()
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234"},
             blocking=True,
@@ -496,7 +497,7 @@ async def test_sensor_trigger_unavailable(hass: Any, enable_custom_integrations:
 async def test_push_disarm_after_environmental_trigger(
     hass: Any, enable_custom_integrations: Any
 ):
-    """Test ALARMO_DISARM push event works after environmental sensor trigger.
+    """Test ALLARME_DISARM push event works after environmental sensor trigger.
 
     When an always_on sensor triggers the alarm while disarmed, arm_mode is
     None. The push handler must handle DISARM before validating arm_mode.
@@ -508,13 +509,13 @@ async def test_push_disarm_after_environmental_trigger(
     sensor_config = SensorFactory.create_door_sensor(
         entity_id=sensor, always_on=True, use_exit_delay=False, use_entry_delay=False
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
         entry_id="test_push_disarm_env_trigger",
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(ALARM_ENTITY, "disarmed")
@@ -527,10 +528,10 @@ async def test_push_disarm_after_environmental_trigger(
         await advance_time(hass, 1)
         assert_alarm_state(hass, ALARM_ENTITY, "triggered")
 
-        # Send ALARMO_DISARM push event
+        # Send ALLARME_DISARM push event
         hass.bus.async_fire(
             "mobile_app_notification_action",
-            {"action": "ALARMO_DISARM"},
+            {"action": "ALLARME_DISARM"},
         )
         await hass.async_block_till_done()
         await advance_time(hass, 1)
@@ -543,7 +544,7 @@ async def test_push_disarm_after_environmental_trigger(
 async def test_push_arm_away_after_disarm_via_push(
     hass: Any, enable_custom_integrations: Any
 ):
-    """Test ALARMO_ARM_AWAY push event works after disarm via push."""
+    """Test ALLARME_ARM_AWAY push event works after disarm via push."""
     sensor = get_generic_sensor()
     armed_away_exit_time = 0
     area = AreaFactory.create_area(
@@ -555,13 +556,13 @@ async def test_push_arm_away_after_disarm_via_push(
     sensor_config = SensorFactory.create_door_sensor(
         entity_id=sensor, use_exit_delay=False, use_entry_delay=False
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass,
         areas=[area],
         sensors=[sensor_config],
         entry_id="test_push_arm_after_disarm",
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(ALARM_ENTITY, "disarmed")
@@ -570,7 +571,7 @@ async def test_push_arm_away_after_disarm_via_push(
 
         # Arm via service call
         await hass.services.async_call(
-            "alarmo",
+            "allarme",
             "arm",
             {"entity_id": ALARM_ENTITY, "code": "1234"},
             blocking=True,
@@ -579,10 +580,10 @@ async def test_push_arm_away_after_disarm_via_push(
         await advance_time(hass, armed_away_exit_time + 1)
         assert_alarm_state(hass, ALARM_ENTITY, "armed_away")
 
-        # Send ALARMO_ARM_AWAY push event
+        # Send ALLARME_ARM_AWAY push event
         hass.bus.async_fire(
             "mobile_app_notification_action",
-            {"action": "ALARMO_ARM_AWAY"},
+            {"action": "ALLARME_ARM_AWAY"},
         )
         await hass.async_block_till_done()
         await advance_time(hass, 1)

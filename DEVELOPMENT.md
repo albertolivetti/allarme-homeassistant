@@ -1,9 +1,9 @@
-# Alarmo Development Guide
+# Allarme Development Guide
 
 This document will help you set up your local development environment and get started with contributing to the project. 
 Contributions are much appreciated, but before starting on implementation of a new feature you are advised to create an issue for discussing your plans.
 
-- [Alarmo Development Guide](#alarmo-development-guide)
+- [Allarme Development Guide](#allarme-development-guide)
   - [📦 Requirements](#-requirements)
   - [🧪 Setting Up the Development Environment with uv](#-setting-up-the-development-environment-with-uv)
     - [🔧 Installation](#-installation-one-time-setup)
@@ -35,14 +35,14 @@ We use [`uv`](https://github.com/astral-sh/uv), a modern Python package manager 
 1. First, install `uv` by following the [official installation guide](https://docs.astral.sh/uv/getting-started/installation/)
 
 2. Fork the repository:
-   - Visit https://github.com/nielsfaber/alarmo
+   - Visit https://github.com/albertolivetti/allarme-homeassistant
    - Click the "Fork" button in the top right
    - Wait for GitHub to create your fork
 
 3. Clone your fork:
    ```bash
-   git clone https://github.com/[your-username]/alarmo.git
-   cd alarmo
+   git clone https://github.com/[your-username]/allarme-homeassistant.git
+   cd allarme-homeassistant
    ```
 
 ### 📦 Setup Python Environment
@@ -97,7 +97,7 @@ Testing is crucial for maintaining code quality. Before submitting changes:
 
 ### Managing Python Versions
 
-Alarmo uses a file to manage Python versions:
+Allarme uses a file to manage Python versions:
 
 - `pyproject.toml`: Defines the compatible Python versions for the project
 

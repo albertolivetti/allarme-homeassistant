@@ -1,0 +1,9 @@
+Allarme
+Copyright 2026 albertolivetti
+
+Allarme è derivato da Alarmo di Niels Faber (https://github.com/nielsfaber/alarmo),
+licenza Apache-2.0. Il testo della licenza è nel file LICENSE.
+
+I file modificati rispetto ad Alarmo riportano in testa la riga
+"Modificato per Allarme (derivato da Alarmo, Apache-2.0)".
+"Alarmo" è un nome del suo autore: qui è usato solo per citare l'origine del codice.

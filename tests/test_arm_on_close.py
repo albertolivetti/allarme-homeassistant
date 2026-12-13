@@ -1,3 +1,4 @@
+# Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 """Test that arming proceeds if a sensor with arm_on_close is opened and closed during exit delay."""  # noqa E501
 
 from typing import Any
@@ -7,8 +8,8 @@ import pytest
 from tests.helpers import (
     advance_time,
     assert_alarm_state,
-    setup_alarmo_entry,
-    patch_alarmo_integration_dependencies,
+    setup_allarme_entry,
+    patch_allarme_integration_dependencies,
 )
 from tests.factories import AreaFactory, SensorFactory
 
@@ -35,10 +36,10 @@ async def test_arm_on_close_behavior(
         auto_bypass=False,
         auto_bypass_modes=[],
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass, areas=[area], sensors=[door_sensor], entry_id="test_arm_on_close_behavior"
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(sensor, "off")  # Door closed
@@ -83,10 +84,10 @@ async def test_arm_on_close_timeout(hass: Any, enable_custom_integrations: Any) 
         auto_bypass=False,
         auto_bypass_modes=[],
     )
-    storage, entry = setup_alarmo_entry(
+    storage, entry = setup_allarme_entry(
         hass, areas=[area], sensors=[door_sensor], entry_id="test_arm_on_close_timeout"
     )
-    with patch_alarmo_integration_dependencies(storage):
+    with patch_allarme_integration_dependencies(storage):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         hass.states.async_set(sensor, "on")  # Door open
