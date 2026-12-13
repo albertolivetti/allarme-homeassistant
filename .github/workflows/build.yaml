@@ -3,25 +3,29 @@ on:
   release:
     types: [published]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v2
-
-      - name: Get version
-        id: version
-        uses: home-assistant/actions/helpers/version@master
+      - uses: actions/checkout@v4
 
       - name: Patch manifest and zip
-        run: |
-          sed -i 's/v0.0.0/${{ steps.version.outputs.version }}/' custom_components/allarme/manifest.json
-        
-          cd custom_components/allarme/
-          zip ../../allarme.zip ./* frontend/dist/* brand/* -x '.*'
-      - uses: JasonEtco/upload-to-release@master
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          args: ./allarme.zip application/zip
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION="${TAG#v}"
+          sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"${VERSION}\"/" custom_components/allarme/manifest.json
+          cd custom_components/allarme/
+          zip -r ../../allarme.zip . -x '.*' -x '*/.*' -x 'frontend/*' -x '*__pycache__*'
+          zip -r ../../allarme.zip frontend/dist
+          unzip -l ../../allarme.zip
+
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" allarme.zip --clobber
