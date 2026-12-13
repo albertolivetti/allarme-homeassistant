@@ -61,6 +61,16 @@ async def async_setup_platform(hass, config, async_add_entities, discovery_info=
     return True
 
 
+def _owned_by_other_integration(entity_registry, entity_id: str) -> bool:
+    """Return True if entity_id is registered by another integration (e.g. Alarmo).
+
+    Allarme must never take over, rename or clear entities that belong to
+    another integration, even when an area has the same name.
+    """
+    entry = entity_registry.async_get(entity_id)
+    return entry is not None and entry.platform != const.DOMAIN
+
+
 def _purge_stale_state_entries(hass, entity_ids: list[str]) -> None:
     """Remove stale state-machine entries that would block entity registration.
 
@@ -107,6 +117,8 @@ async def async_setup_entry(hass, config_entry, async_add_devices):  # noqa: PLR
                 ent.entity_id != entity_id
                 and ent.unique_id == new_unique_id
                 and ent.domain == PLATFORM
+                and ent.platform == const.DOMAIN
+                and not _owned_by_other_integration(entity_registry, entity_id)
             ):
                 _LOGGER.warning(
                     "Updating stale entity %s -> %s (unique_id=%s)",
@@ -120,7 +132,14 @@ async def async_setup_entry(hass, config_entry, async_add_devices):  # noqa: PLR
                 break
 
         # Migrate existing entity to the new stable unique_id if needed.
-        registry_entry = entity_registry.async_get(entity_id)
+        if _owned_by_other_integration(entity_registry, entity_id):
+            _LOGGER.warning(
+                "%s belongs to another integration: Allarme leaves it untouched "
+                "and lets Home Assistant choose a free entity_id",
+                entity_id,
+            )
+            entity_id = None
+        registry_entry = entity_id and entity_registry.async_get(entity_id)
         if registry_entry and registry_entry.unique_id != new_unique_id:
             _LOGGER.info(
                 "Migrating %s unique_id from %s to %s",
@@ -133,7 +152,9 @@ async def async_setup_entry(hass, config_entry, async_add_devices):  # noqa: PLR
         # Guard against duplicate registration (reloads/upgrade timing)
         if config["area_id"] in hass.data[const.DOMAIN]["areas"]:
             existing = hass.data[const.DOMAIN]["areas"][config["area_id"]]
-            if existing and getattr(existing, "entity_id", None) == entity_id:
+            if existing and (
+                entity_id is None or getattr(existing, "entity_id", None) == entity_id
+            ):
                 _LOGGER.debug(
                     "Area %s already registered as %s; skipping duplicate add",
                     config["area_id"],
@@ -148,7 +169,8 @@ async def async_setup_entry(hass, config_entry, async_add_devices):  # noqa: PLR
             area_id=config["area_id"],
         )
         hass.data[const.DOMAIN]["areas"][config["area_id"]] = alarm_entity
-        _purge_stale_state_entries(hass, [entity_id])
+        if entity_id is not None:
+            _purge_stale_state_entries(hass, [entity_id])
         async_add_devices([alarm_entity])
 
     unsub_area = async_dispatcher_connect(
@@ -179,6 +201,8 @@ async def async_setup_entry(hass, config_entry, async_add_devices):  # noqa: PLR
                 ent.entity_id != entity_id
                 and ent.unique_id == new_unique_id
                 and ent.domain == PLATFORM
+                and ent.platform == const.DOMAIN
+                and not _owned_by_other_integration(entity_registry, entity_id)
             ):
                 _LOGGER.warning(
                     "Updating stale entity %s -> %s (unique_id=%s)",
@@ -192,7 +216,14 @@ async def async_setup_entry(hass, config_entry, async_add_devices):  # noqa: PLR
                 break
 
         # Migrate existing entity to the new stable unique_id if needed.
-        registry_entry = entity_registry.async_get(entity_id)
+        if _owned_by_other_integration(entity_registry, entity_id):
+            _LOGGER.warning(
+                "%s belongs to another integration: Allarme leaves it untouched "
+                "and lets Home Assistant choose a free entity_id",
+                entity_id,
+            )
+            entity_id = None
+        registry_entry = entity_id and entity_registry.async_get(entity_id)
         if registry_entry and registry_entry.unique_id != new_unique_id:
             _LOGGER.info(
                 "Migrating master %s unique_id from %s to %s",
@@ -205,7 +236,9 @@ async def async_setup_entry(hass, config_entry, async_add_devices):  # noqa: PLR
         # Guard against duplicate master registration (e.g. multiple dispatches)
         if hass.data[const.DOMAIN]["master"] is not None:
             existing = hass.data[const.DOMAIN]["master"]
-            if existing and getattr(existing, "entity_id", None) == entity_id:
+            if existing and (
+                entity_id is None or getattr(existing, "entity_id", None) == entity_id
+            ):
                 _LOGGER.debug(
                     "Master already registered as %s; skipping duplicate add", entity_id
                 )
@@ -217,7 +250,8 @@ async def async_setup_entry(hass, config_entry, async_add_devices):  # noqa: PLR
             name=config["name"],
         )
         hass.data[const.DOMAIN]["master"] = alarm_entity
-        _purge_stale_state_entries(hass, [entity_id])
+        if entity_id is not None:
+            _purge_stale_state_entries(hass, [entity_id])
         async_add_devices([alarm_entity])
 
     unsub_master = async_dispatcher_connect(
