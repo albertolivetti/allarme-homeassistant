@@ -131,6 +131,11 @@
           "actions": {
             "add": "Add"
           }
+        },
+        "import_alarmo": {
+          "title": "Import from Alarmo",
+          "description": "Copy areas, modes, sensors, sensor groups, users and actions from Alarmo into Allarme. Alarmo's configuration is only read and stays as it is.",
+          "action": "Import configuration from Alarmo"
         }
       },
       "dialogs": {
@@ -154,6 +159,34 @@
         "disable_master": {
           "title": "Disable master?",
           "description": "Are you sure you want to remove the alarm master? This area contains {automations} automations, which will be removed with this action."
+        },
+        "import_alarmo": {
+          "title": "Import from Alarmo",
+          "loading": "Reading the configuration of Alarmo…",
+          "replace_warning": "The current configuration of Allarme ({areas}) will be replaced.",
+          "areas": "Areas",
+          "area_hint": "Name in Allarme. A name already used by Alarmo would give the entity a suffix (_2).",
+          "name_taken": "Name already used by an Alarmo entity",
+          "master": "Combined area (master)",
+          "modes": "Active modes",
+          "sensors": "{count} sensors",
+          "summary": "Also imported",
+          "sensors_total": "Sensors: {count}",
+          "groups_total": "Sensor groups: {count}",
+          "users_total": "Users: {count}",
+          "codes_note": "Codes are copied in encrypted form: they keep working and are never shown.",
+          "automations_total": "Notifications and actions: {count}, imported switched off",
+          "automations_note": "They stay off so that Alarmo and Allarme do not both notify or run actions. Switch them on when Alarmo is removed.",
+          "mqtt_note": "MQTT stays off in Allarme and uses the allarme/... topics.",
+          "import": "Import",
+          "importing": "Importing…",
+          "done": "Import completed: {areas} areas. The page reloads.",
+          "errors": {
+            "not_found": "Alarmo configuration not found (.storage/alarmo.storage).",
+            "unreadable": "The configuration of Alarmo cannot be read.",
+            "unsupported_version": "This version of Alarmo uses a newer format than Allarme supports.",
+            "no_areas": "Alarmo has no areas to import."
+          }
         }
       }
     },

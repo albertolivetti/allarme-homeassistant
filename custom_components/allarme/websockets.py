@@ -57,6 +57,12 @@ from .sensors import (
     ATTR_AUTO_BYPASS_MODES,
     ATTR_TRIGGER_UNAVAILABLE,
 )
+from .importer import (
+    AlarmoImportError,
+    build_preview,
+    async_read_alarmo,
+    build_import_data,
+)
 
 
 @callback
@@ -508,6 +514,50 @@ def websocket_get_ready_to_arm_modes(hass, connection, msg):
     connection.send_result(msg["id"], data)
 
 
+@websocket_api.require_admin
+@websocket_api.async_response
+async def websocket_import_alarmo_preview(hass, connection, msg):
+    """Show what would be imported from Alarmo (read only, no codes)."""
+    try:
+        data = await async_read_alarmo(hass)
+    except AlarmoImportError as err:
+        connection.send_error(msg["id"], err.reason, err.reason)
+        return
+    store = hass.data[const.DOMAIN]["coordinator"].store
+    current = {
+        "areas": [area.name for area in store.areas.values()],
+        "sensors": len(store.sensors),
+        "users": len(store.users),
+        "automations": len(store.automations),
+    }
+    connection.send_result(msg["id"], build_preview(hass, data, current))
+
+
+@websocket_api.require_admin
+@websocket_api.async_response
+async def websocket_import_alarmo_apply(hass, connection, msg):
+    """Replace the configuration of Allarme with the one of Alarmo."""
+    try:
+        data = await async_read_alarmo(hass)
+    except AlarmoImportError as err:
+        connection.send_error(msg["id"], err.reason, err.reason)
+        return
+    new_data = build_import_data(
+        data, msg.get("area_names", {}), msg.get("master_name")
+    )
+    coordinator = hass.data[const.DOMAIN]["coordinator"]
+    entry_id = coordinator.entry.entry_id
+    store = coordinator.store
+
+    # Unload first (removes the current Allarme entities), then replace and reload.
+    await hass.config_entries.async_unload(entry_id)
+    await store.async_import(new_data)
+    await hass.config_entries.async_setup(entry_id)
+    connection.send_result(
+        msg["id"], {"success": True, "areas": len(new_data["areas"])}
+    )
+
+
 async def async_register_websockets(hass):
     """Register websocket handlers."""
     hass.http.register_view(AllarmeConfigView)
@@ -516,6 +566,27 @@ async def async_register_websockets(hass):
     hass.http.register_view(AllarmeAutomationView)
     hass.http.register_view(AllarmeAreaView)
     hass.http.register_view(AllarmeSensorGroupView)
+
+    async_register_command(
+        hass,
+        "allarme/import_alarmo/preview",
+        websocket_import_alarmo_preview,
+        websocket_api.BASE_COMMAND_MESSAGE_SCHEMA.extend(
+            {vol.Required("type"): "allarme/import_alarmo/preview"}
+        ),
+    )
+    async_register_command(
+        hass,
+        "allarme/import_alarmo/apply",
+        websocket_import_alarmo_apply,
+        websocket_api.BASE_COMMAND_MESSAGE_SCHEMA.extend(
+            {
+                vol.Required("type"): "allarme/import_alarmo/apply",
+                vol.Optional("area_names", default={}): {cv.string: cv.string},
+                vol.Optional("master_name"): cv.string,
+            }
+        ),
+    )
 
     async_register_command(hass, handle_subscribe_updates)
 

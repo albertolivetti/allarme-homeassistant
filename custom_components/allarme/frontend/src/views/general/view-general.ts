@@ -18,6 +18,7 @@ import './area-config-card.ts';
 import '../../components/allarme-settings-row';
 import '../../dialogs/edit-master-dialog.ts';
 import '../../dialogs/confirm-delete-dialog.ts';
+import '../../dialogs/import-alarmo-dialog';
 import { fireEvent } from '../../fire_event';
 
 @customElement('allarme-view-general')
@@ -45,6 +46,14 @@ export class AlarmViewGeneral extends SubscribeMixin(LitElement) {
     this.areas = await fetchAreas(this.hass);
     this.automations = await fetchAutomations(this.hass);
     this.data = pick(this.config, ['trigger_time', 'disarm_after_trigger', 'ignore_blocking_sensors_after_trigger', 'mqtt', 'master']);
+  }
+
+  private importAlarmoClick(ev: Event) {
+    fireEvent(ev.target as HTMLElement, 'show-dialog', {
+      dialogTag: 'allarme-import-alarmo-dialog',
+      dialogImport: () => import('../../dialogs/import-alarmo-dialog'),
+      dialogParams: {},
+    });
   }
 
   firstUpdated() {
@@ -170,6 +179,21 @@ export class AlarmViewGeneral extends SubscribeMixin(LitElement) {
         <allarme-mode-card .hass=${this.hass} .narrow=${this.narrow}></allarme-mode-card>
 
         <allarme-area-config-card .hass=${this.hass} .narrow=${this.narrow}></allarme-area-config-card>
+
+        ${(this.hass as any).user?.is_admin
+          ? html`
+              <ha-card header="${localize('panels.general.cards.import_alarmo.title', this.hass.language)}">
+                <div class="card-content">
+                  ${localize('panels.general.cards.import_alarmo.description', this.hass.language)}
+                </div>
+                <div class="card-actions">
+                  <ha-button @click=${this.importAlarmoClick}>
+                    ${localize('panels.general.cards.import_alarmo.action', this.hass.language)}
+                  </ha-button>
+                </div>
+              </ha-card>
+            `
+          : ''}
       `;
     }
   }

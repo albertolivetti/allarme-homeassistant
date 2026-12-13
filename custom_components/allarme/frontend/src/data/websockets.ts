@@ -111,3 +111,30 @@ export const deleteSensorGroup = (hass: HomeAssistant, group_id: string): Promis
     remove: true,
   });
 };
+
+export interface AlarmoImportPreview {
+  areas: { area_id: string; name: string; modes: string[]; sensors: number; name_taken: boolean }[];
+  master: { enabled: boolean; name: string; name_taken: boolean };
+  sensors: number;
+  sensor_groups: number;
+  users: string[];
+  automations: { name: string; type: string }[];
+  mqtt_enabled: boolean;
+  current: { areas: string[]; sensors: number; users: number; automations: number };
+}
+
+export const fetchAlarmoImportPreview = (hass: HomeAssistant): Promise<AlarmoImportPreview> =>
+  hass.callWS({
+    type: 'allarme/import_alarmo/preview',
+  });
+
+export const applyAlarmoImport = (
+  hass: HomeAssistant,
+  area_names: Record<string, string>,
+  master_name?: string
+): Promise<{ success: boolean; areas: number }> =>
+  hass.callWS({
+    type: 'allarme/import_alarmo/apply',
+    area_names,
+    ...(master_name ? { master_name } : {}),
+  });

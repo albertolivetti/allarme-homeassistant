@@ -131,6 +131,11 @@
           "actions": {
             "add": "Aggiungi"
           }
+        },
+        "import_alarmo": {
+          "title": "Importa da Alarmo",
+          "description": "Copia in Allarme aree, modalità, sensori, gruppi di sensori, utenti e azioni di Alarmo. La configurazione di Alarmo viene solo letta e resta com'è.",
+          "action": "Importa configurazione da Alarmo"
         }
       },
       "dialogs": {
@@ -154,6 +159,34 @@
         "disable_master": {
           "title": "Disabilita Master?",
           "description": "Sei sicuro che vuoi rimuovere l'allarme master? Questa area contiene {automations} automazioni, che verranno eliminate con questa azione."
+        },
+        "import_alarmo": {
+          "title": "Importa da Alarmo",
+          "loading": "Lettura della configurazione di Alarmo…",
+          "replace_warning": "La configurazione attuale di Allarme ({areas}) verrà sostituita.",
+          "areas": "Aree",
+          "area_hint": "Nome in Allarme. Un nome già usato da Alarmo darebbe all'entità un suffisso (_2).",
+          "name_taken": "Nome già usato da un'entità di Alarmo",
+          "master": "Area combinata (master)",
+          "modes": "Modalità attive",
+          "sensors": "{count} sensori",
+          "summary": "Si importano anche",
+          "sensors_total": "Sensori: {count}",
+          "groups_total": "Gruppi di sensori: {count}",
+          "users_total": "Utenti: {count}",
+          "codes_note": "I codici vengono copiati in forma cifrata: continuano a funzionare e non vengono mai mostrati.",
+          "automations_total": "Notifiche e azioni: {count}, importate spente",
+          "automations_note": "Restano spente perché Alarmo e Allarme non avvisino o agiscano due volte. Accendile quando togli Alarmo.",
+          "mqtt_note": "In Allarme MQTT resta spento e usa gli argomenti allarme/...",
+          "import": "Importa",
+          "importing": "Importazione…",
+          "done": "Importazione completata: {areas} aree. La pagina si ricarica.",
+          "errors": {
+            "not_found": "Configurazione di Alarmo non trovata (.storage/alarmo.storage).",
+            "unreadable": "Impossibile leggere la configurazione di Alarmo.",
+            "unsupported_version": "Questa versione di Alarmo usa un formato più recente di quello supportato da Allarme.",
+            "no_areas": "In Alarmo non ci sono aree da importare."
+          }
         }
       }
     },

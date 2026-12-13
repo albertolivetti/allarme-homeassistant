@@ -340,9 +340,21 @@ class AllarmeStorage:
             minor_version=STORAGE_VERSION_MINOR,
         )
 
-    async def async_load(self) -> None:  # noqa: PLR0912
+    async def async_load(self) -> None:
         """Load the registry of schedule entries."""
         data = await self._store.async_load()
+        self._apply_data(data)
+
+        if not self.areas:
+            await self.async_factory_default()
+
+    async def async_import(self, data: dict) -> None:
+        """Replace the whole configuration (import from Alarmo) and save it."""
+        self._apply_data(data)
+        await self.async_save()
+
+    def _apply_data(self, data: dict | None) -> None:  # noqa: PLR0912
+        """Set the configuration from stored data."""
         config: Config = Config()
         areas: OrderedDict[str, AreaEntry] = OrderedDict()
         sensors: OrderedDict[str, SensorEntry] = OrderedDict()
@@ -417,9 +429,6 @@ class AllarmeStorage:
         self.automations = automations
         self.users = users
         self.sensor_groups = sensor_groups
-
-        if not areas:
-            await self.async_factory_default()
 
     async def async_factory_default(self):
         """Reset to factory default configuration."""
