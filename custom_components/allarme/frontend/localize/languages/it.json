@@ -661,6 +661,73 @@
     "log": {
       "title": "Registro eventi",
       "description": "Cambi di stato delle aree negli ultimi 7 giorni, dal registro di Home Assistant."
+    },
+    "areas": {
+      "description": "Ogni area ha le sue modalità e i suoi tempi. Accendi solo quelle che usi.",
+      "add_area": "Aggiungi area",
+      "no_areas": "Nessuna area. Aggiungine una per iniziare.",
+      "area": "Area {name}",
+      "sensors_count": "{count} sensori",
+      "area_sensors": "Sensori dell'area",
+      "edit_area": "Rinomina o elimina",
+      "columns": {
+        "mode": "Modalità",
+        "enabled": "Attiva",
+        "exit_time": "Tempo d'uscita",
+        "entry_time": "Tempo d'ingresso",
+        "trigger_time": "Durata sirena",
+        "sensors": "Sensori usati"
+      },
+      "modes": {
+        "armed_home": "Siete in casa: di solito solo porte e finestre",
+        "armed_away": "Nessuno in casa: tutti i sensori",
+        "armed_night": "Di notte: perimetro e zona giorno",
+        "armed_vacation": "Assenza lunga, con tempi diversi",
+        "armed_custom_bypass": "Una combinazione di sensori a scelta"
+      },
+      "mode_toggle": "{mode} per l'area {area}",
+      "mode_off": "Spenta",
+      "sensors_used": "{used} di {total}",
+      "time": {
+        "none": "Nessuno",
+        "unlimited": "Senza limite",
+        "seconds": "{n} s",
+        "minutes": "{n} min",
+        "min_sec": "{m} min {s} s"
+      },
+      "options": {
+        "title": "Opzioni generali",
+        "description": "Valgono per tutte le aree.",
+        "configure": "Configura",
+        "code_arm_required": {
+          "heading": "Codice per armare",
+          "description": "Chiede un codice valido per armare."
+        },
+        "code_mode_change_required": {
+          "heading": "Codice per cambiare modalità",
+          "description": "Chiede un codice per passare da una modalità all'altra quando l'allarme è già armato."
+        },
+        "code_disarm_required": {
+          "heading": "Codice per disarmare",
+          "description": "Chiede un codice valido per disarmare."
+        },
+        "disarm_after_trigger": {
+          "heading": "Disarma dopo l'allarme",
+          "description": "Finita la sirena, l'area si disarma invece di tornare armata."
+        },
+        "ignore_blocking_sensors_after_trigger": {
+          "heading": "Riarma ignorando i sensori aperti",
+          "description": "Dopo l'allarme l'area torna armata anche se un sensore è ancora aperto."
+        },
+        "master": {
+          "heading": "Tutte le aree",
+          "description": "Un'entità in più che arma e disarma tutte le aree insieme."
+        },
+        "mqtt": {
+          "heading": "MQTT",
+          "description": "Pubblica lo stato e accetta comandi via MQTT, per esempio da un tastierino."
+        }
+      }
     }
   },
   "menu": {

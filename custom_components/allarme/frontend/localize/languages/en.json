@@ -661,6 +661,73 @@
     "log": {
       "title": "Event log",
       "description": "State changes of the areas in the last 7 days, from the Home Assistant logbook."
+    },
+    "areas": {
+      "description": "Each area has its own modes and timings. Turn on only the ones you use.",
+      "add_area": "Add area",
+      "no_areas": "No areas yet. Add one to get started.",
+      "area": "Area {name}",
+      "sensors_count": "{count} sensors",
+      "area_sensors": "Area sensors",
+      "edit_area": "Rename or delete",
+      "columns": {
+        "mode": "Mode",
+        "enabled": "Enabled",
+        "exit_time": "Exit time",
+        "entry_time": "Entry time",
+        "trigger_time": "Siren duration",
+        "sensors": "Sensors used"
+      },
+      "modes": {
+        "armed_home": "You are home: usually doors and windows only",
+        "armed_away": "Nobody home: all sensors",
+        "armed_night": "At night: perimeter and living area",
+        "armed_vacation": "Long absence, with different timings",
+        "armed_custom_bypass": "Any combination of sensors you choose"
+      },
+      "mode_toggle": "{mode} for area {area}",
+      "mode_off": "Off",
+      "sensors_used": "{used} of {total}",
+      "time": {
+        "none": "None",
+        "unlimited": "No limit",
+        "seconds": "{n} s",
+        "minutes": "{n} min",
+        "min_sec": "{m} min {s} s"
+      },
+      "options": {
+        "title": "General options",
+        "description": "These apply to all areas.",
+        "configure": "Configure",
+        "code_arm_required": {
+          "heading": "Code to arm",
+          "description": "Ask for a valid code to arm."
+        },
+        "code_mode_change_required": {
+          "heading": "Code to change mode",
+          "description": "Ask for a code to switch mode while already armed."
+        },
+        "code_disarm_required": {
+          "heading": "Code to disarm",
+          "description": "Ask for a valid code to disarm."
+        },
+        "disarm_after_trigger": {
+          "heading": "Disarm after trigger",
+          "description": "When the siren stops, the area disarms instead of re-arming."
+        },
+        "ignore_blocking_sensors_after_trigger": {
+          "heading": "Re-arm ignoring open sensors",
+          "description": "After a trigger the area re-arms even if a sensor is still open."
+        },
+        "master": {
+          "heading": "All areas",
+          "description": "An extra entity that arms and disarms all areas together."
+        },
+        "mqtt": {
+          "heading": "MQTT",
+          "description": "Publish the state and accept commands over MQTT, for example from a keypad."
+        }
+      }
     }
   },
   "menu": {
