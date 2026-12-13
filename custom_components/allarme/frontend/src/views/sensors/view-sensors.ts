@@ -84,13 +84,20 @@ export class AlarmViewSensors extends SubscribeMixin(LitElement) {
     if (!this.hass) return nothing;
     if (this.path.params.edit) {
       return html`
-        <div class="narrow-page">
-          <allarme-sensor-editor-card
+        <allarme-sensor-editor-card
             .hass=${this.hass}
             .narrow=${this.narrow}
             .item=${this.path.params.edit}
           ></allarme-sensor-editor-card>
-        </div>
+      `;
+    }
+    if (this.path.subpage == 'add') {
+      return html`
+        <allarme-add-sensors-card
+          .hass=${this.hass}
+          .narrow=${this.narrow}
+          .area=${this.path.filter?.area}
+        ></allarme-add-sensors-card>
       `;
     }
     if (!this.areas || !this.sensors) {
@@ -127,10 +134,6 @@ export class AlarmViewSensors extends SubscribeMixin(LitElement) {
         : html`<div class="card muted">${localize('panels.sensors.cards.sensors.table.no_items', this.hass.language)}</div>`}
 
         <p class="small muted">${this.t('legend')}</p>
-
-        <div class="narrow-page" id="add">
-          <allarme-add-sensors-card .hass=${this.hass} .narrow=${this.narrow}></allarme-add-sensors-card>
-        </div>
       </div>
     `;
   }
@@ -308,7 +311,8 @@ export class AlarmViewSensors extends SubscribeMixin(LitElement) {
   }
 
   private addClick() {
-    this.shadowRoot!.getElementById('add')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const area = this.selectedArea != ALL && this.selectedArea != NO_AREA ? this.selectedArea : undefined;
+    navigate(this, area ? exportPath('sensors', 'add', { filter: { area } }) : exportPath('sensors', 'add'), true);
   }
 
   static styles = [

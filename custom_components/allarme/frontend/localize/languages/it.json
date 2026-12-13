@@ -762,6 +762,129 @@
         "arm_on_close": "arma alla chiusura",
         "trigger_unavailable": "scatta se non disponibile"
       }
+    },
+    "codes_page": {
+      "description": "Chi può armare e disarmare, con quale codice e in quali aree.",
+      "add_user": "Aggiungi utente",
+      "users": "Utenti",
+      "users_count": "{count} utenti",
+      "enabled_label": "{name} attivo",
+      "codes": "Codici",
+      "yes": "Sì",
+      "no": "No",
+      "perm": {
+        "arm_disarm": "Arma e disarma",
+        "arm_only": "Solo armare",
+        "disarm_only": "Solo disarmare",
+        "none": "Nessun permesso",
+        "override": "codice di forzatura",
+        "areas": "Aree: {areas}",
+        "all_areas": "Tutte le aree"
+      },
+      "required": {
+        "title": "Quando serve il codice",
+        "arm": "per armare",
+        "disarm": "per disarmare",
+        "mode_change": "per cambiare modalità",
+        "change": "Modifica"
+      },
+      "format_unused": "Il codice non è richiesto: il formato non conta finché non lo attivi."
+    },
+    "actions_page": {
+      "description": "Cosa succede quando l'allarme cambia stato: notifiche sul telefono e azioni sui dispositivi.",
+      "new_notification": "Nuova notifica",
+      "new_action": "Nuova azione",
+      "notifications": "Notifiche",
+      "actions": "Azioni",
+      "all": "Tutte · {count}",
+      "filter_area": "Filtra per area",
+      "no_area": "Senza area",
+      "no_area_warning": "Nessuna area: non parte finché non scegli un'area.",
+      "enabled_label": "{name} attiva"
+    },
+    "sensor_editor": {
+      "not_found": "Questo sensore non è più nell'allarme.",
+      "where_title": "Area e tipo",
+      "behavior_title": "Comportamento",
+      "behavior_description": "Come reagisce il sensore. Le opzioni dipendono dal tipo.",
+      "entity_title": "Entità",
+      "manage_groups": "Gestisci gruppi",
+      "modes_title": "Modalità",
+      "modes_none": "nessuna",
+      "modes_hint": "si scelgono nella tabella dei sensori",
+      "modes_open": "Apri la tabella",
+      "remove": "Togli dall'allarme",
+      "lock": "Blocca la modifica dell'entità",
+      "unlock": "Sblocca per sostituire l'entità",
+      "fields": {
+        "area": {
+          "heading": "Area",
+          "description": "L'area a cui appartiene il sensore."
+        },
+        "device_type": {
+          "heading": "Tipo",
+          "description": "Porta, finestra, movimento…: imposta il comportamento consigliato."
+        },
+        "group": {
+          "heading": "Gruppi",
+          "description": "Scatta solo se più sensori del gruppo si attivano entro un tempo."
+        },
+        "always_on": {
+          "heading": "Sempre attivo",
+          "description": "Scatta anche ad allarme disarmato, per esempio fumo o allagamento."
+        },
+        "use_exit_delay": {
+          "heading": "Ritardo d'uscita",
+          "description": "Può attivarsi mentre corre il tempo d'uscita senza far scattare l'allarme."
+        },
+        "use_entry_delay": {
+          "heading": "Ritardo d'ingresso",
+          "description": "Fa partire il tempo d'ingresso invece di far scattare subito l'allarme."
+        },
+        "entry_delay": {
+          "heading": "Tempo d'ingresso solo per questo sensore",
+          "description": "Sostituisce il tempo d'ingresso della modalità. Spento: usa quello della modalità."
+        },
+        "delay_on": {
+          "heading": "Attivo per almeno",
+          "description": "Scatta solo se resta attivo per questo tempo; si azzera se torna a riposo."
+        },
+        "arm_on_close": {
+          "heading": "Arma alla chiusura",
+          "description": "Quando si chiude durante il tempo d'uscita, l'area si arma subito."
+        },
+        "auto_bypass": {
+          "heading": "Esclusione automatica",
+          "description": "Se è aperto quando armi, viene escluso invece di bloccare."
+        },
+        "auto_bypass_modes": {
+          "heading": "Esclusione nelle modalità",
+          "description": "In quali modalità escluderlo."
+        },
+        "allow_open": {
+          "heading": "Può restare aperto all'armo",
+          "description": "Ignora lo stato aperto all'armo; scatta alla prossima attivazione."
+        },
+        "trigger_unavailable": {
+          "heading": "Scatta se non disponibile",
+          "description": "Considera attivo il sensore quando diventa non disponibile."
+        },
+        "entity": {
+          "heading": "Entità collegata",
+          "description": "Per sostituire un dispositivo senza rifare la configurazione. Sblocca con il lucchetto."
+        }
+      }
+    },
+    "add_sensors": {
+      "title": "Aggiungi sensori",
+      "description": "Spunta le entità da aggiungere. Ricevono le impostazioni consigliate per il loro tipo e le modalità attive dell'area.",
+      "area": "Area",
+      "search": "Cerca per nome o entità",
+      "only_supported": "Solo tipi riconosciuti",
+      "unknown_type": "Tipo sconosciuto",
+      "add": "Aggiungi ({count})",
+      "clear": "Deseleziona",
+      "hint": "Poi le rifinisci nella tabella."
     }
   },
   "menu": {

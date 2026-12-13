@@ -18,6 +18,10 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           VERSION="${TAG#v}"
+          # The version shown in the panel is compiled into dist: refuse a release that does not match the tag.
+          grep -q "VERSION = \"${VERSION}\"" custom_components/allarme/const.py || { echo "const.py VERSION != ${VERSION}"; exit 1; }
+          grep -q "VERSION = '${VERSION}'" custom_components/allarme/frontend/src/const.ts || { echo "const.ts VERSION != ${VERSION}"; exit 1; }
+          grep -q "${VERSION}" custom_components/allarme/frontend/dist/allarme-panel.js || { echo "dist not rebuilt for ${VERSION}"; exit 1; }
           sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"${VERSION}\"/" custom_components/allarme/manifest.json
           cd custom_components/allarme/
           zip -r ../../allarme.zip . -x '.*' -x '*/.*' -x 'frontend/*' -x '*__pycache__*'

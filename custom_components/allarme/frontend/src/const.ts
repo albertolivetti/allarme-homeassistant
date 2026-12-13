@@ -1,7 +1,7 @@
 // Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 import { mdiAirplane, mdiAlertCircle, mdiCheckCircle, mdiCropPortrait, mdiDoorClosed, mdiDoorOpen, mdiFire, mdiFireAlert, mdiHome, mdiLock, mdiMoonWaningCrescent, mdiMotionSensor, mdiMotionSensorOff, mdiShield, mdiVibrate, mdiWindowClosed, mdiWindowOpen } from "@mdi/js";
 
-export const VERSION = '1.10.20';
+export const VERSION = '0.1.9';
 
 export const platform = 'allarme';
 export const editConfigService = 'edit_config';

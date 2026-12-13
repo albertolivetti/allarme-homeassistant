@@ -220,11 +220,6 @@ export class MyAlarmPanel extends LitElement {
         gap: 16px;
         padding-bottom: 24px;
       }
-      /* Pages not yet redesigned keep their single column */
-      .view > :not(allarme-view-overview):not(allarme-view-log):not(allarme-view-general):not(allarme-view-sensors) {
-        max-width: 720px;
-        width: 100%;
-      }
       @media (max-width: 870px) {
         .layout {
           flex-direction: column;

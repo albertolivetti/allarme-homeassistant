@@ -762,6 +762,129 @@
         "arm_on_close": "arm on close",
         "trigger_unavailable": "triggers when unavailable"
       }
+    },
+    "codes_page": {
+      "description": "Who can arm and disarm, with which code and in which areas.",
+      "add_user": "Add user",
+      "users": "Users",
+      "users_count": "{count} users",
+      "enabled_label": "{name} enabled",
+      "codes": "Codes",
+      "yes": "Yes",
+      "no": "No",
+      "perm": {
+        "arm_disarm": "Arm and disarm",
+        "arm_only": "Arm only",
+        "disarm_only": "Disarm only",
+        "none": "No permissions",
+        "override": "override code",
+        "areas": "Areas: {areas}",
+        "all_areas": "All areas"
+      },
+      "required": {
+        "title": "When a code is needed",
+        "arm": "to arm",
+        "disarm": "to disarm",
+        "mode_change": "to change mode",
+        "change": "Change"
+      },
+      "format_unused": "No code is required: the format does not matter until you turn it on."
+    },
+    "actions_page": {
+      "description": "What happens when the alarm changes state: phone notifications and actions on devices.",
+      "new_notification": "New notification",
+      "new_action": "New action",
+      "notifications": "Notifications",
+      "actions": "Actions",
+      "all": "All · {count}",
+      "filter_area": "Filter by area",
+      "no_area": "No area",
+      "no_area_warning": "No area: it will not run until you choose an area.",
+      "enabled_label": "{name} enabled"
+    },
+    "sensor_editor": {
+      "not_found": "This sensor is no longer part of the alarm.",
+      "where_title": "Area and type",
+      "behavior_title": "Behavior",
+      "behavior_description": "How the sensor reacts. The options depend on the type.",
+      "entity_title": "Entity",
+      "manage_groups": "Manage groups",
+      "modes_title": "Modes",
+      "modes_none": "none",
+      "modes_hint": "chosen in the sensors table",
+      "modes_open": "Open the table",
+      "remove": "Remove from alarm",
+      "lock": "Lock the entity",
+      "unlock": "Unlock to replace the entity",
+      "fields": {
+        "area": {
+          "heading": "Area",
+          "description": "The area this sensor belongs to."
+        },
+        "device_type": {
+          "heading": "Type",
+          "description": "Door, window, motion…: applies the recommended behavior."
+        },
+        "group": {
+          "heading": "Groups",
+          "description": "Triggers only when several sensors of the group activate within a time."
+        },
+        "always_on": {
+          "heading": "Always on",
+          "description": "Triggers even when disarmed, e.g. smoke or water leak."
+        },
+        "use_exit_delay": {
+          "heading": "Exit delay",
+          "description": "May activate during the exit time without triggering."
+        },
+        "use_entry_delay": {
+          "heading": "Entry delay",
+          "description": "Starts the entry time instead of triggering right away."
+        },
+        "entry_delay": {
+          "heading": "Entry time for this sensor only",
+          "description": "Overrides the mode's entry time. Off: uses the mode's."
+        },
+        "delay_on": {
+          "heading": "Active for at least",
+          "description": "Triggers only if active for this long; resets when it returns to idle."
+        },
+        "arm_on_close": {
+          "heading": "Arm on close",
+          "description": "Closing it during the exit time arms the area right away."
+        },
+        "auto_bypass": {
+          "heading": "Auto bypass",
+          "description": "If open when arming, it is bypassed instead of blocking."
+        },
+        "auto_bypass_modes": {
+          "heading": "Bypass in modes",
+          "description": "In which modes to bypass it."
+        },
+        "allow_open": {
+          "heading": "May stay open when arming",
+          "description": "Ignores the open state when arming; triggers on the next activation."
+        },
+        "trigger_unavailable": {
+          "heading": "Trigger when unavailable",
+          "description": "Treats the sensor as active when it becomes unavailable."
+        },
+        "entity": {
+          "heading": "Linked entity",
+          "description": "Replace a device without redoing the setup. Unlock with the padlock."
+        }
+      }
+    },
+    "add_sensors": {
+      "title": "Add sensors",
+      "description": "Tick the entities to add. They get the recommended settings for their type and the area's enabled modes.",
+      "area": "Area",
+      "search": "Search by name or entity",
+      "only_supported": "Recognized types only",
+      "unknown_type": "Unknown type",
+      "add": "Add ({count})",
+      "clear": "Clear selection",
+      "hint": "Fine-tune them in the table afterwards."
     }
   },
   "menu": {

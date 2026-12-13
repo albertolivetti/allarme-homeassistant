@@ -1,53 +1,37 @@
 // Modificato per Allarme (derivato da Alarmo, Apache-2.0).
-import { LitElement, html } from 'lit';
-import { property, customElement } from 'lit/decorators.js';
-import { loadHaForm } from '../../load-ha-elements';
-
-import { AlarmEntity, AllarmeAutomation, Dictionary, AllarmeArea, AllarmeConfig, HomeAssistant } from '../../types';
-import { SubscribeMixin } from '../../subscribe-mixin';
+// Vista "Notifiche e azioni": filtro per area e due elenchi, notifiche e azioni.
+import { LitElement, html, nothing, PropertyValues, TemplateResult } from 'lit';
+import { property, state, customElement } from 'lit/decorators.js';
 import { UnsubscribeFunc } from 'home-assistant-js-websocket';
 
-import { commonStyle } from '../../styles';
+import { loadHaForm } from '../../load-ha-elements';
+import { AllarmeAutomation, Dictionary, AllarmeArea, AllarmeConfig, HomeAssistant } from '../../types';
+import { SubscribeMixin } from '../../subscribe-mixin';
 import { fetchAutomations, saveAutomation, fetchAreas, fetchConfig } from '../../data/websockets';
-import { TableColumn, TableFilterConfig } from '../../components/allarme-table';
-import { handleError, Unique, isDefined, flatten, sortAlphabetically, navigate } from '../../helpers';
+import { handleError, isDefined, sortAlphabetically, navigate } from '../../helpers';
 import { localize } from '../../../localize/localize';
+import { EAutomationTypes } from '../../const';
+import { getAreaOptions } from '../../data/actions';
+import { exportPath, Path } from '../../common/navigation';
+import { overviewStyles } from '../overview/overview-styles';
+import { pageStyles } from '../page-styles';
 
 import './notification-editor-card.ts';
 import './automation-editor-card.ts';
-import '../../components/allarme-settings-row';
 
-import { EAutomationTypes } from '../../const';
-import { getAreaOptions, computeAreaDisplay } from '../../data/actions';
-import { exportPath, Path } from '../../common/navigation';
-
-const noArea = 'no_area';
+const NO_AREA = 'no_area';
+const ALL = 'all';
 
 @customElement('allarme-view-actions')
 export class AlarmViewActions extends SubscribeMixin(LitElement) {
-  @property()
-  hass?: HomeAssistant;
+  @property() hass?: HomeAssistant;
+  @property() narrow!: boolean;
+  @property() path!: Path;
 
-  @property()
-  narrow!: boolean;
-
-  @property()
-  path!: Path;
-
-  @property()
-  alarmEntity?: AlarmEntity;
-
-  @property()
-  automations?: AllarmeAutomation[];
-
-  @property()
-  areas: Dictionary<AllarmeArea> = {};
-
-  @property()
-  config!: AllarmeConfig;
-
-  @property()
-  selectedArea?: string;
+  @state() private automations?: AllarmeAutomation[];
+  @state() private areas: Dictionary<AllarmeArea> = {};
+  @state() private config?: AllarmeConfig;
+  @state() private selectedArea = ALL;
 
   public hassSubscribe(): Promise<UnsubscribeFunc>[] {
     this._fetchData();
@@ -55,226 +39,206 @@ export class AlarmViewActions extends SubscribeMixin(LitElement) {
   }
 
   private async _fetchData(): Promise<void> {
-    if (!this.hass) {
-      return;
-    }
-    const automations = await fetchAutomations(this.hass);
+    if (!this.hass) return;
+    const [automations, areas, config] = await Promise.all([
+      fetchAutomations(this.hass),
+      fetchAreas(this.hass),
+      fetchConfig(this.hass),
+    ]);
     this.automations = Object.values(automations);
-    this.areas = await fetchAreas(this.hass);
-    this.config = await fetchConfig(this.hass);
+    this.areas = areas;
+    this.config = config;
   }
 
   firstUpdated() {
-    if (this.path.filter) {
-      this.selectedArea = this.path.filter?.area;
-    }
     (async () => await loadHaForm())();
   }
 
-  render() {
-    if (!this.hass || !this.automations || !this.config) return html``;
-
-    if (this.path.subpage == 'new_notification') {
-      return html`
-        <allarme-notification-editor-card .hass=${this.hass} .narrow=${this.narrow}></allarme-notification-editor-card>
-      `;
-    } else if (this.path.params.edit_notification) {
-      const config = this.automations.find(
-        e => e.automation_id == this.path.params.edit_notification && e.type == EAutomationTypes.Notification
-      );
-      return html`
-        <allarme-notification-editor-card .hass=${this.hass} .narrow=${this.narrow} .item=${config}></allarme-notification-editor-card>
-      `;
-    } else if (this.path.subpage == 'new_action') {
-      return html`
-        <allarme-automation-editor-card .hass=${this.hass} .narrow=${this.narrow}></allarme-automation-editor-card>
-      `;
-    } else if (this.path.params.edit_action) {
-      const config = this.automations.find(
-        e => e.automation_id == this.path.params.edit_action && e.type == EAutomationTypes.Action
-      );
-      return html`
-        <allarme-automation-editor-card .hass=${this.hass} .narrow=${this.narrow} .item=${config}></allarme-automation-editor-card>
-      `;
-    } else {
-      const warningTooltip = () => html`
-        <paper-tooltip animation-delay="0">
-          ${localize('panels.actions.cards.notifications.table.no_area_warning', this.hass!.language)}
-        </paper-tooltip>
-      `;
-
-      const columns: Dictionary<TableColumn> = {
-        type: {
-          width: '40px',
-          renderer: (item: AllarmeAutomation & { area: string }) =>
-            item.area == noArea && !this.config.master.enabled
-              ? html`
-                  ${warningTooltip()}
-                  <ha-icon icon="mdi:alert" style="color: var(--error-color)"></ha-icon>
-                `
-              : item.type == EAutomationTypes.Notification
-                ? html`
-                  <ha-icon icon="hass:message-text-outline"  class="${!item.enabled ? 'disabled' : ''}"></ha-icon>
-                `
-                : html`
-                  <ha-icon icon="hass:flash"  class="${!item.enabled ? 'disabled' : ''}"></ha-icon>
-                `,
-        },
-        name: {
-          title: this.hass.localize('ui.common.name'),
-          renderer: (item: AllarmeAutomation & { area: string }) => html`
-            ${item.area == noArea && !this.config.master.enabled ? warningTooltip() : ''}
-            <span class="${!item.enabled ? 'disabled' : ''}">${item.name}</span>
-          `,
-          width: '40%',
-          grow: true,
-          text: true,
-        },
-        enabled: {
-          title: localize('common.enabled', this.hass.language),
-          width: '68px',
-          align: 'center',
-          renderer: (item: AllarmeAutomation) => html`
-            <ha-switch
-              ?checked=${item.enabled}
-              @click=${(ev: Event) => ev.stopPropagation()}
-              @change=${(ev: Event) => this.toggleEnable(ev, item.automation_id!)}
-            ></ha-switch>
-          `,
-        },
-      };
-
-      const notificationData = this.automations
-        .filter(e => e.type == EAutomationTypes.Notification)
-        .map(e =>
-          Object({
-            ...e,
-            id: e.automation_id,
-            warning: !this.config.master.enabled && !this.getAreaForAutomation(e),
-            area: this.getAreaForAutomation(e) || noArea,
-          })
-        );
-
-      const automationData = this.automations
-        .filter(e => e.type == EAutomationTypes.Action)
-        .map(e =>
-          Object({
-            ...e,
-            id: e.automation_id,
-            warning: !this.config.master.enabled && !this.getAreaForAutomation(e),
-            area: this.getAreaForAutomation(e) || noArea,
-          })
-        );
-
-      return html`
-        <ha-card header="${localize('panels.actions.cards.notifications.title', this.hass.language)}">
-          <div class="card-content">
-            ${localize('panels.actions.cards.notifications.description', this.hass.language)}
-          </div>
-
-          <allarme-table
-            .hass=${this.hass}
-            ?selectable=${true}
-            .columns=${columns}
-            .data=${notificationData}
-            .filters=${this.getTableFilterOptions()}
-            @row-click=${(ev: CustomEvent) =>
-          navigate(this, exportPath('actions', { params: { edit_notification: ev.detail.id } }), true)}
-          >
-            ${localize('panels.actions.cards.notifications.table.no_items', this.hass.language)}
-          </allarme-table>
-
-          <div class="card-actions">
-            <ha-button appearance="plain" @click=${this.addNotificationClick}>
-              ${localize('panels.actions.cards.notifications.actions.new_notification', this.hass.language)}
-            </ha-button>
-          </div>
-        </ha-card>
-
-        <ha-card header="${localize('panels.actions.title', this.hass.language)}">
-          <div class="card-content">${localize('panels.actions.cards.actions.description', this.hass.language)}</div>
-
-          <allarme-table
-            .hass=${this.hass}
-            ?selectable=${true}
-            .columns=${columns}
-            .data=${automationData}
-            .filters=${this.getTableFilterOptions()}
-            @row-click=${(ev: CustomEvent) =>
-          navigate(this, exportPath('actions', { params: { edit_action: ev.detail.id } }), true)}
-          >
-            ${localize('panels.actions.cards.actions.table.no_items', this.hass.language)}
-          </allarme-table>
-
-          <div class="card-actions">
-            <ha-button appearance="plain" @click=${this.addActionClick}>
-              ${localize('panels.actions.cards.actions.actions.new_action', this.hass.language)}
-            </ha-button>
-          </div>
-        </ha-card>
-      `;
+  willUpdate(changedProps: PropertyValues) {
+    if (changedProps.has('path') && this.path) {
+      this.selectedArea = this.path.filter?.area ? String(this.path.filter.area) : ALL;
     }
   }
 
-  private getAreaForAutomation = (automation: AllarmeAutomation) => {
-    if (!this.config) return;
-    const areaOptions = getAreaOptions(this.areas, this.config);
-    let area = automation.triggers[0].area;
-    return isDefined(area) && areaOptions.includes(area) ? area : undefined;
-  };
+  private t(key: string, ...args: string[]) {
+    return localize(`panels.actions_page.${key}`, this.hass!.language, ...args);
+  }
 
-  private toggleEnable(ev: Event, item_id: string) {
-    saveAutomation(this.hass!, { automation_id: item_id, enabled: (ev.target as HTMLInputElement).checked })
-      .catch(e => handleError(e, ev))
+  render() {
+    if (!this.hass) return nothing;
+    if (!this.automations || !this.config) {
+      return html`<div class="muted">${localize('panels.overview.loading', this.hass.language)}</div>`;
+    }
+
+    if (this.path.subpage == 'new_notification') {
+      return html`<div class="narrow-page">
+        <allarme-notification-editor-card .hass=${this.hass} .narrow=${this.narrow}></allarme-notification-editor-card>
+      </div>`;
+    }
+    if (this.path.params.edit_notification) {
+      const config = this.automations.find(
+        e => e.automation_id == this.path.params.edit_notification && e.type == EAutomationTypes.Notification
+      );
+      return html`<div class="narrow-page">
+        <allarme-notification-editor-card .hass=${this.hass} .narrow=${this.narrow} .item=${config}></allarme-notification-editor-card>
+      </div>`;
+    }
+    if (this.path.subpage == 'new_action') {
+      return html`<div class="narrow-page">
+        <allarme-automation-editor-card .hass=${this.hass} .narrow=${this.narrow}></allarme-automation-editor-card>
+      </div>`;
+    }
+    if (this.path.params.edit_action) {
+      const config = this.automations.find(
+        e => e.automation_id == this.path.params.edit_action && e.type == EAutomationTypes.Action
+      );
+      return html`<div class="narrow-page">
+        <allarme-automation-editor-card .hass=${this.hass} .narrow=${this.narrow} .item=${config}></allarme-automation-editor-card>
+      </div>`;
+    }
+
+    const visible = this.automations
+      .filter(e => this.selectedArea == ALL || this.areaKey(e) == this.selectedArea)
+      .sort((a, b) => (a.name || "").localeCompare(b.name || "", this.hass!.language));
+    const notifications = visible.filter(e => e.type == EAutomationTypes.Notification);
+    const actions = visible.filter(e => e.type == EAutomationTypes.Action);
+
+    return html`
+      <div class="page">
+        <div class="page-head">
+          <div class="grow">
+            <h1>${localize('menu.actions', this.hass.language)}</h1>
+            <p class="muted">${this.t('description')}</p>
+          </div>
+          <div class="actions">
+            <button class="btn outline" @click=${() => this.go(exportPath('actions', 'new_action'))}>${this.t('new_action')}</button>
+            <button class="btn primary" @click=${() => this.go(exportPath('actions', 'new_notification'))}>
+              ${this.t('new_notification')}
+            </button>
+          </div>
+        </div>
+
+        ${this.renderChips()}
+
+        ${this.renderList(
+      this.t('notifications'),
+      localize('panels.actions.cards.notifications.description', this.hass.language),
+      notifications,
+      'mdi:message-text-outline',
+      'edit_notification',
+      localize('panels.actions.cards.notifications.table.no_items', this.hass.language)
+    )}
+        ${this.renderList(
+      this.t('actions'),
+      localize('panels.actions.cards.actions.description', this.hass.language),
+      actions,
+      'mdi:flash-outline',
+      'edit_action',
+      localize('panels.actions.cards.actions.table.no_items', this.hass.language)
+    )}
+      </div>
+    `;
+  }
+
+  private renderChips() {
+    const all = this.automations!;
+    const areas = Object.values(this.areas).sort(sortAlphabetically);
+    const count = (key: string) => all.filter(e => this.areaKey(e) == key).length;
+    const chips: [string, string][] = [[ALL, this.t('all', 'count', String(all.length))]];
+    if (count(NO_AREA)) chips.push([NO_AREA, `${this.noAreaName()} · ${count(NO_AREA)}`]);
+    areas.forEach(a => chips.push([String(a.area_id), `${a.name} · ${count(String(a.area_id))}`]));
+    return html`
+      <div class="chips" role="group" aria-label=${this.t('filter_area')}>
+        ${chips.map(([id, label]) => {
+      const sel = this.selectedArea == id;
+      return html`<button class="chip ${sel ? 'sel' : ''}" aria-pressed=${sel ? 'true' : 'false'} @click=${() => this.setFilter(id)}>
+            ${label}
+          </button>`;
+    })}
+      </div>
+    `;
+  }
+
+  private renderList(
+    title: string,
+    description: string,
+    items: AllarmeAutomation[],
+    icon: string,
+    param: string,
+    empty: string
+  ): TemplateResult {
+    return html`
+      <section class="card">
+        <div class="card-head">
+          <h2 class="grow">${title}</h2>
+          <span class="small muted">${items.length}</span>
+        </div>
+        <p class="small muted">${description}</p>
+        <div class="list">
+          ${items.length ? items.map(item => this.renderRow(item, icon, param)) : html`<div class="empty muted">${empty}</div>`}
+        </div>
+      </section>
+    `;
+  }
+
+  private renderRow(item: AllarmeAutomation, icon: string, param: string): TemplateResult {
+    const url = exportPath('actions', { params: { [param]: String(item.automation_id) } });
+    const orphan = this.areaKey(item) == NO_AREA && !this.config!.master.enabled;
+    return html`
+      <div class="row ${item.enabled ? '' : 'off'}">
+        <div class="row-icon ${orphan ? 'warn' : ''}"><ha-icon icon=${orphan ? 'mdi:alert-outline' : icon}></ha-icon></div>
+        <div class="grow">
+          <a class="row-name" href=${url} @click=${(ev: Event) => { ev.preventDefault(); this.go(url); }}>${item.name}</a>
+          <div class="small muted row-sub">${orphan ? this.t('no_area_warning') : this.summary(item)}</div>
+        </div>
+        <ha-switch
+          .checked=${!!item.enabled}
+          aria-label=${this.t('enabled_label', 'name', item.name || '')}
+          @change=${(ev: Event) => this.toggleEnable(ev, item.automation_id!)}
+        ></ha-switch>
+      </div>
+    `;
+  }
+
+  private summary(item: AllarmeAutomation): string {
+    const key = this.areaKey(item);
+    const area = key == NO_AREA ? this.noAreaName() : this.areas[key]?.name || key;
+    const events = item.triggers
+      .map(t => t.event)
+      .filter(isDefined)
+      .map(e => localize(`panels.actions.cards.new_notification.fields.event.choose.${e}.name`, this.hass!.language));
+    return [area, ...events].join(' · ');
+  }
+
+  private areaKey(item: AllarmeAutomation): string {
+    const options = getAreaOptions(this.areas, this.config!);
+    const area = item.triggers[0]?.area;
+    // 0 is "Tutte le aree" (master): grouped with automations without area, shown with the master name.
+    return isDefined(area) && area !== 0 && options.includes(area) ? String(area) : NO_AREA;
+  }
+
+  private noAreaName() {
+    return this.config!.master.enabled ? this.config!.master.name : this.t('no_area');
+  }
+
+  private setFilter(id: string) {
+    this.go(id == ALL ? exportPath('actions') : exportPath('actions', { filter: { area: id } }));
+  }
+
+  private go(url: string) {
+    navigate(this, url, true);
+  }
+
+  private toggleEnable(ev: Event, id: string) {
+    const enabled = (ev.target as HTMLInputElement).checked;
+    this.automations = this.automations!.map(e => (e.automation_id == id ? { ...e, enabled } : e));
+    saveAutomation(this.hass!, { automation_id: id, enabled })
+      .catch(e => {
+        handleError(e, ev.target as HTMLElement);
+        this._fetchData();
+      })
       .then();
   }
 
-  private getTableFilterOptions() {
-    if (!this.hass) return;
-    let areaFilterOptions = Object.values(this.areas)
-      .map(e =>
-        Object({
-          value: e.area_id,
-          name: e.name,
-          badge: (list: any[]) => list.filter(item => item.area == e.area_id).length,
-        })
-      )
-      .sort(sortAlphabetically);
-
-    if (Object.values(this.automations || []).filter(e => !this.getAreaForAutomation(e)).length)
-      areaFilterOptions = [
-        {
-          value: noArea,
-          name: this.config.master.enabled
-            ? this.config.master.name
-            : this.hass.localize('state_attributes.climate.preset_mode.none'),
-          badge: (list: any[]) => list.filter(item => item.area == noArea).length,
-        },
-        ...areaFilterOptions,
-      ];
-
-    const filterConfig: TableFilterConfig = {
-      area: {
-        name: localize(
-          'components.table.filter.item',
-          this.hass.language,
-          'name',
-          localize('panels.actions.cards.new_action.fields.area.heading', this.hass.language)
-        ),
-        items: areaFilterOptions,
-        value: this.selectedArea ? [this.selectedArea] : [],
-      },
-    };
-    return filterConfig;
-  }
-
-  addNotificationClick() {
-    navigate(this, exportPath('actions', 'new_notification'), true);
-  }
-
-  addActionClick() {
-    navigate(this, exportPath('actions', 'new_action'), true);
-  }
-
-  static styles = commonStyle;
+  static styles = [overviewStyles, pageStyles];
 }
