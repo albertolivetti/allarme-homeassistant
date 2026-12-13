@@ -22,7 +22,7 @@ import '../../components/allarme-duration-picker';
 
 import { exportPath } from '../../common/navigation';
 import { fireEvent } from '../../fire_event';
-@customElement('sensor-editor-card')
+@customElement('allarme-sensor-editor-card')
 export class SensorEditorCard extends SubscribeMixin(LitElement) {
   @property()
   hass!: HomeAssistant;
@@ -621,7 +621,7 @@ export class SensorEditorCard extends SubscribeMixin(LitElement) {
   manageGroupsClick(ev: Event) {
     const element = ev.target as HTMLElement;
     fireEvent(element, 'show-dialog', {
-      dialogTag: 'manage-sensor-groups-dialog',
+      dialogTag: 'allarme-manage-sensor-groups-dialog',
       dialogImport: () => import('../../dialogs/manage-sensor-groups-dialog'),
       dialogParams: {},
     });

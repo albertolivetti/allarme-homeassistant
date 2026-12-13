@@ -4,7 +4,7 @@ import { mdiClose } from '@mdi/js';
 import { commonStyle } from '../styles';
 import { HomeAssistant } from '../types';
 
-@customElement('confirm-delete-dialog')
+@customElement('allarme-confirm-delete-dialog')
 export class ConfirmDeleteDialog extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
 

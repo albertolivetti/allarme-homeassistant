@@ -12,7 +12,7 @@ import { fireEvent } from '../fire_event';
 
 import './create-sensor-group-dialog';
 
-@customElement('manage-sensor-groups-dialog')
+@customElement('allarme-manage-sensor-groups-dialog')
 export class ManageSensorGroupsDialog extends SubscribeMixin(LitElement) {
   @property({ attribute: false })
   public hass!: HomeAssistant;
@@ -106,7 +106,7 @@ export class ManageSensorGroupsDialog extends SubscribeMixin(LitElement) {
   createGroupClick(ev: Event) {
     const element = ev.target as HTMLElement;
     fireEvent(element, 'show-dialog', {
-      dialogTag: 'create-sensor-group-dialog',
+      dialogTag: 'allarme-create-sensor-group-dialog',
       dialogImport: () => import('./create-sensor-group-dialog'),
       dialogParams: {},
     });
@@ -115,7 +115,7 @@ export class ManageSensorGroupsDialog extends SubscribeMixin(LitElement) {
   editGroupClick(ev: Event, group_id: string) {
     const element = ev.target as HTMLElement;
     fireEvent(element, 'show-dialog', {
-      dialogTag: 'create-sensor-group-dialog',
+      dialogTag: 'allarme-create-sensor-group-dialog',
       dialogImport: () => import('./create-sensor-group-dialog'),
       dialogParams: { group_id: group_id },
     });

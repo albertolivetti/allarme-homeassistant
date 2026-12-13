@@ -23,7 +23,7 @@ import { exportPath, Path } from '../../common/navigation';
 
 const noArea = 'no_area';
 
-@customElement('alarm-view-actions')
+@customElement('allarme-view-actions')
 export class AlarmViewActions extends SubscribeMixin(LitElement) {
   @property()
   hass?: HomeAssistant;
@@ -76,25 +76,25 @@ export class AlarmViewActions extends SubscribeMixin(LitElement) {
 
     if (this.path.subpage == 'new_notification') {
       return html`
-        <notification-editor-card .hass=${this.hass} .narrow=${this.narrow}></notification-editor-card>
+        <allarme-notification-editor-card .hass=${this.hass} .narrow=${this.narrow}></notification-editor-card>
       `;
     } else if (this.path.params.edit_notification) {
       const config = this.automations.find(
         e => e.automation_id == this.path.params.edit_notification && e.type == EAutomationTypes.Notification
       );
       return html`
-        <notification-editor-card .hass=${this.hass} .narrow=${this.narrow} .item=${config}></notification-editor-card>
+        <allarme-notification-editor-card .hass=${this.hass} .narrow=${this.narrow} .item=${config}></notification-editor-card>
       `;
     } else if (this.path.subpage == 'new_action') {
       return html`
-        <automation-editor-card .hass=${this.hass} .narrow=${this.narrow}></automation-editor-card>
+        <allarme-automation-editor-card .hass=${this.hass} .narrow=${this.narrow}></automation-editor-card>
       `;
     } else if (this.path.params.edit_action) {
       const config = this.automations.find(
         e => e.automation_id == this.path.params.edit_action && e.type == EAutomationTypes.Action
       );
       return html`
-        <automation-editor-card .hass=${this.hass} .narrow=${this.narrow} .item=${config}></automation-editor-card>
+        <allarme-automation-editor-card .hass=${this.hass} .narrow=${this.narrow} .item=${config}></automation-editor-card>
       `;
     } else {
       const warningTooltip = () => html`

@@ -17,7 +17,7 @@ import { fetchConfig, fetchUsers, saveConfig, saveUser } from '../../data/websoc
 import { TableData, TableColumn } from '../../components/allarme-table';
 import { exportPath, Path } from '../../common/navigation';
 
-@customElement('alarm-view-codes')
+@customElement('allarme-view-codes')
 export class AlarmViewCodes extends SubscribeMixin(LitElement) {
   @property()
   hass?: HomeAssistant;
@@ -55,11 +55,11 @@ export class AlarmViewCodes extends SubscribeMixin(LitElement) {
 
     if (this.path.subpage == 'new_user') {
       return html`
-        <user-editor-card .hass=${this.hass} .narrow=${this.narrow}></user-editor-card>
+        <allarme-user-editor-card .hass=${this.hass} .narrow=${this.narrow}></user-editor-card>
       `;
     } else if (this.path.params.edit_user) {
       return html`
-        <user-editor-card
+        <allarme-user-editor-card
           .hass=${this.hass}
           .narrow=${this.narrow}
           item=${this.path.params.edit_user}

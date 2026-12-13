@@ -96,7 +96,7 @@ export function IsEqual(obj1: Record<string, any> | any[], obj2: Record<string, 
 export function showErrorDialog(ev: Event | HTMLElement, error: string | TemplateResult) {
   const elem = ev instanceof HTMLElement ? (ev as HTMLElement) : ((ev as Event).target as HTMLElement);
   fireEvent(elem, 'show-dialog', {
-    dialogTag: 'error-dialog',
+    dialogTag: 'allarme-error-dialog',
     dialogImport: () => import('./dialogs/error-dialog'),
     dialogParams: { error: error },
   });

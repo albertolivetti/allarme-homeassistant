@@ -13,7 +13,7 @@ import { fireEvent } from '../fire_event';
 
 import './confirm-delete-dialog';
 
-@customElement('create-area-dialog')
+@customElement('allarme-create-area-dialog')
 export class CreateAreaDialog extends SubscribeMixin(LitElement) {
   @property({ attribute: false }) public hass!: HomeAssistant;
 
@@ -153,7 +153,7 @@ export class CreateAreaDialog extends SubscribeMixin(LitElement) {
     if (sensors || automations) {
       result = await new Promise(resolve => {
         fireEvent(ev.target as HTMLElement, 'show-dialog', {
-          dialogTag: 'confirm-delete-dialog',
+          dialogTag: 'allarme-confirm-delete-dialog',
           dialogImport: () => import('./confirm-delete-dialog'),
           dialogParams: {
             title: localize('panels.general.dialogs.remove_area.title', this.hass.language),

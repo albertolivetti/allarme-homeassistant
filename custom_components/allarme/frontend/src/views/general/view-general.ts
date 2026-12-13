@@ -20,7 +20,7 @@ import '../../dialogs/edit-master-dialog.ts';
 import '../../dialogs/confirm-delete-dialog.ts';
 import { fireEvent } from '../../fire_event';
 
-@customElement('alarm-view-general')
+@customElement('allarme-view-general')
 export class AlarmViewGeneral extends SubscribeMixin(LitElement) {
   hass?: HomeAssistant;
   @property() narrow!: boolean;
@@ -56,7 +56,7 @@ export class AlarmViewGeneral extends SubscribeMixin(LitElement) {
 
     if (this.path.subpage == 'mqtt_configuration') {
       return html`
-        <mqtt-config-card .hass=${this.hass} .narrow=${this.narrow}></mqtt-config-card>
+        <allarme-mqtt-config-card .hass=${this.hass} .narrow=${this.narrow}></mqtt-config-card>
       `;
     }
     if (this.path.params.edit_area) {
@@ -167,9 +167,9 @@ export class AlarmViewGeneral extends SubscribeMixin(LitElement) {
           : ''}
         </ha-card>
 
-        <alarm-mode-card .hass=${this.hass} .narrow=${this.narrow}></alarm-mode-card>
+        <allarme-mode-card .hass=${this.hass} .narrow=${this.narrow}></alarm-mode-card>
 
-        <area-config-card .hass=${this.hass} .narrow=${this.narrow}></area-config-card>
+        <allarme-area-config-card .hass=${this.hass} .narrow=${this.narrow}></area-config-card>
       `;
     }
   }
@@ -177,7 +177,7 @@ export class AlarmViewGeneral extends SubscribeMixin(LitElement) {
   setupMasterClick(ev: Event) {
     const element = ev.target as HTMLElement;
     fireEvent(element, 'show-dialog', {
-      dialogTag: 'edit-master-dialog',
+      dialogTag: 'allarme-edit-master-dialog',
       dialogImport: () => import('../../dialogs/edit-master-dialog'),
       dialogParams: {},
     });
@@ -191,7 +191,7 @@ export class AlarmViewGeneral extends SubscribeMixin(LitElement) {
       if (automations.length) {
         const result = await new Promise(resolve => {
           fireEvent(target, 'show-dialog', {
-            dialogTag: 'confirm-delete-dialog',
+            dialogTag: 'allarme-confirm-delete-dialog',
             dialogImport: () => import('../../dialogs/confirm-delete-dialog'),
             dialogParams: {
               title: localize('panels.general.dialogs.disable_master.title', this.hass!.language),

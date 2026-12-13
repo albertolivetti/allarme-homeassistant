@@ -46,7 +46,7 @@ enum ViewMode {
   UI,
 }
 
-@customElement('automation-editor-card')
+@customElement('allarme-automation-editor-card')
 export class AutomationEditorCard extends LitElement {
   @property({ attribute: false })
   public hass!: HomeAssistant;

@@ -9,7 +9,7 @@ import { localize } from '../../../localize/localize';
 import { omit, showErrorDialog, handleError, sortAlphabetically, navigate } from '../../helpers';
 import { exportPath } from '../../common/navigation';
 
-@customElement('user-editor-card')
+@customElement('allarme-user-editor-card')
 export class UserEditorCard extends LitElement {
   @property()
   hass!: HomeAssistant;

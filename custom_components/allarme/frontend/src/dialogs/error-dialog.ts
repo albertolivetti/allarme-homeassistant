@@ -3,7 +3,7 @@ import { property, customElement, state } from 'lit/decorators.js';
 import { mdiClose } from '@mdi/js';
 import { HomeAssistant } from '../types';
 
-@customElement('error-dialog')
+@customElement('allarme-error-dialog')
 export class ErrorDialog extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
 

@@ -20,7 +20,7 @@ import { TableData, TableColumn } from '../../components/allarme-table';
 import { exportPath } from '../../common/navigation';
 import { fireEvent } from '../../fire_event';
 
-@customElement('area-config-card')
+@customElement('allarme-area-config-card')
 export class AreaConfigCard extends SubscribeMixin(LitElement) {
   hass?: HomeAssistant;
   @property() narrow!: boolean;
@@ -128,7 +128,7 @@ export class AreaConfigCard extends SubscribeMixin(LitElement) {
   addClick(ev: Event) {
     const element = ev.target as HTMLElement;
     fireEvent(element, 'show-dialog', {
-      dialogTag: 'create-area-dialog',
+      dialogTag: 'allarme-create-area-dialog',
       dialogImport: () => import('../../dialogs/create-area-dialog'),
       dialogParams: {},
     });
@@ -137,7 +137,7 @@ export class AreaConfigCard extends SubscribeMixin(LitElement) {
   editClick(ev: Event, area_id: string) {
     const element = ev.target as HTMLElement;
     fireEvent(element, 'show-dialog', {
-      dialogTag: 'create-area-dialog',
+      dialogTag: 'allarme-create-area-dialog',
       dialogImport: () => import('../../dialogs/create-area-dialog'),
       dialogParams: { area_id: area_id },
     });

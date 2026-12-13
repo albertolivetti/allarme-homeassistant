@@ -8,7 +8,7 @@ import './add-sensors-card.ts';
 import { EArmModes, HomeAssistant } from '../../types';
 import { Path } from '../../common/navigation';
 
-@customElement('alarm-view-sensors')
+@customElement('allarme-view-sensors')
 export class AlarmViewSensors extends LitElement {
   @property()
   hass?: HomeAssistant;
@@ -38,7 +38,7 @@ export class AlarmViewSensors extends LitElement {
     if (!this.hass) return html``;
     if (this.path.params.edit) {
       return html`
-        <sensor-editor-card
+        <allarme-sensor-editor-card
           .hass=${this.hass}
           .narrow=${this.narrow}
           .item=${this.path.params.edit}
@@ -49,13 +49,13 @@ export class AlarmViewSensors extends LitElement {
       const selectedMode = this.path.filter?.mode;
 
       return html`
-        <sensors-overview-card
+        <allarme-sensors-overview-card
           .hass=${this.hass}
           .narrow=${this.narrow}
           .selectedArea=${selectedArea}
           .selectedMode=${selectedMode}
         ></sensors-overview-card>
-        <add-sensors-card .hass=${this.hass} .narrow=${this.narrow}></add-sensors-card>
+        <allarme-add-sensors-card .hass=${this.hass} .narrow=${this.narrow}></add-sensors-card>
       `;
     }
   }

@@ -19,7 +19,7 @@ import { mdiHelpCircleOutline } from '@mdi/js';
 
 const noArea = 'no_area';
 
-@customElement('sensors-overview-card')
+@customElement('allarme-sensors-overview-card')
 export class SensorsOverviewCard extends SubscribeMixin(LitElement) {
   @property()
   hass!: HomeAssistant;

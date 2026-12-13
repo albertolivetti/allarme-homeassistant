@@ -17,7 +17,7 @@ import '../../components/allarme-collapsible';
 
 import { exportPath } from '../../common/navigation';
 
-@customElement('alarm-mode-card')
+@customElement('allarme-mode-card')
 export class AlarmModeCard extends SubscribeMixin(LitElement) {
   @property()
   hass!: HomeAssistant;

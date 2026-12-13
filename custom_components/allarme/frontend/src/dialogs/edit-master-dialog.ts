@@ -5,7 +5,7 @@ import { localize } from '../../localize/localize';
 import { fetchConfig, saveConfig } from '../data/websockets';
 import { HomeAssistant } from '../types';
 
-@customElement('edit-master-dialog')
+@customElement('allarme-edit-master-dialog')
 export class EditMasterDialog extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
 

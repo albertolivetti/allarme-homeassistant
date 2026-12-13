@@ -21,7 +21,7 @@ type SensorItem = {
   type?: ESensorTypes;
 };
 
-@customElement('add-sensors-card')
+@customElement('allarme-add-sensors-card')
 export class AddSensorsCard extends SubscribeMixin(LitElement) {
   @property()
   hass!: HomeAssistant;

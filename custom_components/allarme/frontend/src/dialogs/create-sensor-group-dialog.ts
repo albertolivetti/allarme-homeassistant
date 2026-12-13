@@ -16,7 +16,7 @@ import '../components/allarme-chip-set';
 import '../components/allarme-select';
 import '../components/allarme-duration-picker';
 
-@customElement('create-sensor-group-dialog')
+@customElement('allarme-create-sensor-group-dialog')
 export class CreateSensorGroupDialog extends SubscribeMixin(LitElement) {
   @property({ attribute: false })
   public hass!: HomeAssistant;

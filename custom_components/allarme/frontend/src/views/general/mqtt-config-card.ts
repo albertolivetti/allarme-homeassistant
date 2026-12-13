@@ -17,7 +17,7 @@ import { handleError, prettyPrint, filterState, commandToState, Assign, navigate
 import { AlarmStates, AlarmCommands } from '../../const';
 import { exportPath } from '../../common/navigation';
 
-@customElement('mqtt-config-card')
+@customElement('allarme-mqtt-config-card')
 export class MqttConfigCard extends SubscribeMixin(LitElement) {
   hass?: HomeAssistant;
   @property() narrow!: boolean;
