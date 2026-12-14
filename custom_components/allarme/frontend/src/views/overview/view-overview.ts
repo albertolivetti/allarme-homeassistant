@@ -6,7 +6,7 @@ import { fetchAreas, fetchConfig, fetchSensors, fetchAlarmEntities } from '../..
 import { SubscribeMixin } from '../../subscribe-mixin';
 import { localize } from '../../../localize/localize';
 import { AllarmeArea, AllarmeConfig, AllarmeSensor, Dictionary, EArmModes, HomeAssistant } from '../../types';
-import { navigate } from '../../helpers';
+import { entityDisplayName, navigate } from '../../helpers';
 import { exportPath } from '../../common/navigation';
 import { overviewStyles } from './overview-styles';
 import { sensorTone, isSensorActive, isSensorUnavailable, SensorTone } from '../../common/sensor-state';
@@ -121,7 +121,7 @@ export class AllarmeViewOverview extends SubscribeMixin(LitElement) {
   }
 
   private _sensorName(entityId: string) {
-    return this.hass.states[entityId]?.attributes.friendly_name || entityId;
+    return entityDisplayName(this.hass, entityId);
   }
 
   private _areaSensors(areaId: string) {

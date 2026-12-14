@@ -1,7 +1,7 @@
 // Modificato per Allarme (derivato da Alarmo, Apache-2.0).
 import { HassEntity } from 'home-assistant-js-websocket';
 import { AllarmeSensor, EArmModes, Dictionary, HomeAssistant } from '../types';
-import { computeDomain, computeName, getDomain, sortAlphabetically } from '../helpers';
+import { computeDomain, entityDisplayName, getDomain, sortAlphabetically } from '../helpers';
 import { ESensorTypes, ESensorIcons } from '../const';
 import { localize } from '../../localize/localize';
 import { mdiAlertCircle, mdiBattery, mdiBatteryCharging, mdiBatteryOutline, mdiBrightness5, mdiBrightness7, mdiCheck, mdiCheckboxMarkedCircle, mdiCheckCircle, mdiCrop, mdiCropPortrait, mdiDoorClosed, mdiDoorOpen, mdiFire, mdiGarage, mdiGarageOpen, mdiHome, mdiHomeOutline, mdiLock, mdiLockOpen, mdiMusic, mdiMusicNote, mdiMusicNoteOff, mdiPackage, mdiPackageUp, mdiPlay, mdiPower, mdiPowerPlug, mdiPowerPlugOff, mdiRadioboxBlank, mdiRun, mdiServer, mdiServerNetwork, mdiServerNetworkOff, mdiSmoke, mdiSnowflake, mdiSquare, mdiSquareOutline, mdiStop, mdiThermometer, mdiVibrate, mdiWalk, mdiWater, mdiWaterOff, mdiWindowClosed, mdiWindowOpen } from '@mdi/js';
@@ -186,7 +186,7 @@ export const getConfigurableSensors = (
     .map(e =>
       Object({
         id: e.entity_id,
-        name: computeName(e),
+        name: entityDisplayName(hass, e.entity_id),
         icon: binarySensorIcon(e),
       })
     ) as { id: string; name: string; icon: string }[];

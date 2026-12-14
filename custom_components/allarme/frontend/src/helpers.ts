@@ -16,6 +16,23 @@ export function prettyPrint(input: string) {
   return input.charAt(0).toUpperCase() + input.slice(1);
 }
 
+/** Name as HA shows it: the entity name with its device as context ("Finestra" + "Finestra studio" -> "Finestra studio"). */
+export function entityDisplayName(hass: HomeAssistant, entityId: string): string {
+  const stateObj = hass.states[entityId];
+  const name: string = stateObj ? computeName(stateObj) : entityId;
+  const deviceId = hass.entities?.[entityId]?.device_id;
+  const device = deviceId ? hass.devices?.[deviceId] : undefined;
+  const deviceName = (device?.name_by_user || device?.name || '').trim();
+  if (!deviceName) return name;
+  const d = deviceName.toLowerCase();
+  // The part that names the entity, without the device name in front ("Finestra studio Finestra studio").
+  const rest = name.toLowerCase().startsWith(d) ? name.slice(deviceName.length).trim() : name.trim();
+  const r = rest.toLowerCase();
+  if (!r || d.includes(r)) return deviceName;
+  if (r.includes(d)) return rest;
+  return `${deviceName} ${rest}`;
+}
+
 export function computeName(entity: HassEntity) {
   if (!entity) return '(unrecognized entity)';
   if (entity.attributes && entity.attributes.friendly_name) return entity.attributes.friendly_name;

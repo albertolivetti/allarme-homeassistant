@@ -30,6 +30,8 @@ export interface HomeAssistant {
     };
   };
   states: HassEntities;
+  entities?: { [entity_id: string]: { entity_id: string; device_id?: string | null; name?: string | null } };
+  devices?: { [device_id: string]: { id: string; name?: string | null; name_by_user?: string | null } };
   services: HassServices;
   localize: (key: string, ...args: any[]) => string;
   formatEntityState: (stateObj: HassEntity, state?: string) => string;

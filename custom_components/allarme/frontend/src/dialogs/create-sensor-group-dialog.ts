@@ -8,7 +8,7 @@ import { Dictionary, AllarmeSensor, SensorGroup, HomeAssistant } from '../types'
 import { localize } from '../../localize/localize';
 import { UnsubscribeFunc } from 'home-assistant-js-websocket';
 import { SubscribeMixin } from '../subscribe-mixin';
-import { computeName, handleError, prettyPrint, showErrorDialog } from '../helpers';
+import { entityDisplayName, handleError, showErrorDialog } from '../helpers';
 import { ESensorIcons, ESensorTypes } from '../const';
 import { fireEvent } from '../fire_event';
 import { allarmeDialogStyles } from './dialog-styles';
@@ -157,11 +157,10 @@ export class CreateSensorGroupDialog extends SubscribeMixin(LitElement) {
     // A sensor may belong to any number of groups at once: every sensor is selectable.
     const sensors = Object.keys(this.sensors)
       .map(e => {
-        const stateObj = this.hass!.states[e];
         const type = Object.entries(ESensorTypes).find(([, v]) => v == this.sensors[e].type)?.[0];
         return {
           value: e,
-          name: stateObj ? prettyPrint(computeName(stateObj)) : e,
+          name: entityDisplayName(this.hass, e),
           icon: type ? ESensorIcons[type] : mdiHelpCircleOutline,
         };
       })

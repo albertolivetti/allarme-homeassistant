@@ -9,7 +9,7 @@ import { UnsubscribeFunc } from 'home-assistant-js-websocket';
 import { SubscribeMixin } from '../subscribe-mixin';
 import { localize } from '../../localize/localize';
 import { fireEvent } from '../fire_event';
-import { computeName, prettyPrint } from '../helpers';
+import { entityDisplayName } from '../helpers';
 import { allarmeDialogStyles } from './dialog-styles';
 
 import './create-sensor-group-dialog';
@@ -88,7 +88,7 @@ export class ManageSensorGroupsDialog extends SubscribeMixin(LitElement) {
 
   private renderGroup(item: SensorGroup) {
     const names = item.entities
-      .map(e => (this.hass.states[e] ? prettyPrint(computeName(this.hass.states[e])) : e))
+      .map(e => entityDisplayName(this.hass, e))
       .join(', ');
     return html`
       <button class="item" @click=${(ev: Event) => this.editGroupClick(ev, item.group_id!)}>

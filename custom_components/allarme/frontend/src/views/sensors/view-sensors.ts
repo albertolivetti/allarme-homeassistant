@@ -9,7 +9,7 @@ import { loadHaForm } from '../../load-ha-elements';
 import { fetchAreas, fetchSensors, saveSensor } from '../../data/websockets';
 import { SubscribeMixin } from '../../subscribe-mixin';
 import { localize } from '../../../localize/localize';
-import { computeName, handleError, navigate, sortAlphabetically } from '../../helpers';
+import { entityDisplayName, handleError, navigate, sortAlphabetically } from '../../helpers';
 import { AllarmeArea, AllarmeSensor, Dictionary, EArmModes, HomeAssistant } from '../../types';
 import { exportPath, Path } from '../../common/navigation';
 import { overviewStyles } from '../overview/overview-styles';
@@ -173,8 +173,7 @@ export class AlarmViewSensors extends SubscribeMixin(LitElement) {
   }
 
   private sensorName(sensor: AllarmeSensor) {
-    const stateObj = this.hass!.states[sensor.entity_id];
-    return stateObj ? computeName(stateObj) : sensor.entity_id;
+    return entityDisplayName(this.hass!, sensor.entity_id);
   }
 
   private renderGroup(group: Group): TemplateResult {

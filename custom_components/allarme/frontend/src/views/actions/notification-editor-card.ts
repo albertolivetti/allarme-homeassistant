@@ -12,7 +12,7 @@ import {
   HomeAssistant,
 } from '../../types';
 
-import { handleError, omit, showErrorDialog, isDefined, computeName, computeDomain, navigate, prettyPrint } from '../../helpers';
+import { handleError, omit, showErrorDialog, isDefined, entityDisplayName, computeDomain, navigate, prettyPrint } from '../../helpers';
 import { saveAutomation, fetchAreas, fetchConfig, deleteAutomation } from '../../data/websockets';
 import { localize } from '../../../localize/localize';
 import {
@@ -719,7 +719,7 @@ export class NotificationEditorCard extends LitElement {
           ? this.config.actions[0].data.entity_id
           : null;
       if (!entity || !this.hass.states[entity]) return '';
-      const target = computeName(this.hass.states[entity]);
+      const target = entityDisplayName(this.hass, entity);
 
       return localize(
         `panels.actions.cards.new_notification.fields.name.placeholders.${event}`,

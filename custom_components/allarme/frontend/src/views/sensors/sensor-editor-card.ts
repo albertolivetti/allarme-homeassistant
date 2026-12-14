@@ -8,7 +8,7 @@ import { HassEntity, UnsubscribeFunc } from 'home-assistant-js-websocket';
 import { AllarmeSensor, EArmModes, Dictionary, AllarmeArea, SensorGroup, HomeAssistant } from '../../types';
 import { fetchSensors, saveSensor, deleteSensor, fetchAreas, fetchSensorGroups } from '../../data/websockets';
 import { localize } from '../../../localize/localize';
-import { Unique, Without, handleError, showErrorDialog, computeName, navigate, omit, isDefined } from '../../helpers';
+import { Unique, Without, handleError, showErrorDialog, computeName, entityDisplayName, navigate, omit, isDefined } from '../../helpers';
 import { sensorConfigByType, getSensorTypeOptions, getConfigurableSensors, binarySensorIcon } from '../../data/sensors';
 import { ESensorTypes } from '../../const';
 import { Option } from '../../components/allarme-select';
@@ -94,7 +94,7 @@ export class SensorEditorCard extends SubscribeMixin(LitElement) {
     }
     const d = this.data;
     const stateObj = this.hass.states[d.entity_id] as HassEntity | undefined;
-    const name = stateObj ? computeName(stateObj) : d.entity_id;
+    const name = stateObj ? entityDisplayName(this.hass, d.entity_id) : d.entity_id;
 
     return html`
       <div class="page">
@@ -322,7 +322,7 @@ export class SensorEditorCard extends SubscribeMixin(LitElement) {
         <Option>{
           value: d.entity_id,
           description: d.entity_id,
-          name: computeName(this.hass.states[this.item]),
+          name: entityDisplayName(this.hass, this.item!),
           icon: binarySensorIcon(this.hass.states[this.item]),
         },
         ...list,
