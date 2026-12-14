@@ -186,16 +186,16 @@ export class AlarmViewGeneral extends SubscribeMixin(LitElement) {
           <div class="mode-label">${label}</div>
           <div class="small muted">${this.t(`modes.${mode}`)}</div>
         </td>
-        <td>
+        <td class="sw">
           <ha-switch
             .checked=${on}
             aria-label=${this.t('mode_toggle', 'mode', label, 'area', area.name)}
             @change=${(ev: Event) => this.saveMode(ev, area, mode, { enabled: (ev.target as HTMLInputElement).checked })}
           ></ha-switch>
         </td>
-        <td>${this.renderTime(area, mode, 'exit_time', DELAY_CHOICES, label)}</td>
-        <td>${this.renderTime(area, mode, 'entry_time', DELAY_CHOICES, label)}</td>
-        <td>${this.renderTime(area, mode, 'trigger_time', SIREN_CHOICES, label)}</td>
+        <td class="time" data-label=${this.t('columns.exit_time')}>${this.renderTime(area, mode, 'exit_time', DELAY_CHOICES, label)}</td>
+        <td class="time" data-label=${this.t('columns.entry_time')}>${this.renderTime(area, mode, 'entry_time', DELAY_CHOICES, label)}</td>
+        <td class="time" data-label=${this.t('columns.trigger_time')}>${this.renderTime(area, mode, 'trigger_time', SIREN_CHOICES, label)}</td>
         <td class="last">
           ${on
         ? html`<a class="link" href=${exportPath('sensors', { filter: { area: area.area_id, mode: mode } })}>
@@ -490,6 +490,57 @@ export class AlarmViewGeneral extends SubscribeMixin(LitElement) {
       }
       .mode-label {
         font-weight: 600;
+      }
+      @media (max-width: 700px) {
+        table {
+          min-width: 0;
+        }
+        thead {
+          display: none;
+        }
+        tr {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          gap: 8px 12px;
+          padding: 14px 16px;
+          border-top: 1px solid var(--divider-color);
+        }
+        td,
+        td.first,
+        td.last {
+          display: block;
+          padding: 0;
+          border: none;
+        }
+        td.sw {
+          grid-column: 2;
+          grid-row: 1;
+          align-self: center;
+        }
+        td.time,
+        td.last {
+          grid-column: 1 / -1;
+        }
+        td.time {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+        }
+        td.time::before {
+          content: attr(data-label);
+          color: var(--secondary-text-color);
+          font-size: 14px;
+        }
+        tr.off td.time {
+          display: none;
+        }
+        td.last a.link,
+        td.last span {
+          display: inline-flex;
+          align-items: center;
+          min-height: 44px;
+        }
       }
       tr.off .mode-label,
       tr.off .first .muted {

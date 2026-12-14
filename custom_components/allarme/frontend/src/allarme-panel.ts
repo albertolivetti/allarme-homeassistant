@@ -223,8 +223,12 @@ export class MyAlarmPanel extends LitElement {
       @media (max-width: 870px) {
         .layout {
           flex-direction: column;
+          align-items: stretch;
           padding: 12px;
           gap: 12px;
+        }
+        .view {
+          width: 100%;
         }
         .menu {
           position: static;

@@ -198,9 +198,9 @@ export class AlarmViewSensors extends SubscribeMixin(LitElement) {
             <thead>
               <tr>
                 <th class="first">${this.t('columns.sensor')}</th>
-                <th>${this.t('columns.state')}</th>
+                <th class="col-state">${this.t('columns.state')}</th>
                 ${columns.map(m => html`<th class="center ${m == this.selectedMode ? 'hl' : ''}">${this.modeName(m)}</th>`)}
-                <th>${this.t('columns.behavior')}</th>
+                <th class="col-behavior">${this.t('columns.behavior')}</th>
                 <th class="last center">${this.t('columns.enabled')}</th>
               </tr>
             </thead>
@@ -223,14 +223,18 @@ export class AlarmViewSensors extends SubscribeMixin(LitElement) {
       <tr class=${off ? 'off' : ''}>
         <td class="first">
           <a class="name" href=${editUrl} @click=${(ev: Event) => this.openEditor(ev, sensor.entity_id)}>${name}</a>
-          <div class="small muted">
+          <div class="small muted wide-only">
             ${localize(`panels.sensors.cards.editor.fields.device_type.choose.${sensor.type}.name`, this.hass!.language)}
             · ${sensor.entity_id}
           </div>
+          <div class="narrow-only">
+            ${this.renderState(sensor)}
+            <div class="small muted">${this.behavior(sensor)}</div>
+          </div>
         </td>
-        <td>${this.renderState(sensor)}</td>
+        <td class="col-state">${this.renderState(sensor)}</td>
         ${columns.map(mode => html`<td class="center">${this.renderCell(sensor, mode, areaModes, name)}</td>`)}
-        <td class="behavior">${this.behavior(sensor)}</td>
+        <td class="behavior col-behavior">${this.behavior(sensor)}</td>
         <td class="last center">
           <ha-switch
             .checked=${sensor.enabled}
@@ -449,6 +453,52 @@ export class AlarmViewSensors extends SubscribeMixin(LitElement) {
         align-items: center;
         justify-content: center;
         padding: 0;
+      }
+      .narrow-only {
+        display: none;
+      }
+      @media (max-width: 700px) {
+        table {
+          min-width: 0;
+        }
+        .col-state,
+        .col-behavior,
+        .wide-only {
+          display: none;
+        }
+        .narrow-only {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 4px;
+          padding-bottom: 4px;
+        }
+        th.first,
+        td.first {
+          position: sticky;
+          left: 0;
+          z-index: 1;
+          background: var(--card-background-color);
+          min-width: 140px;
+          max-width: 46vw;
+          padding-left: 14px;
+          box-shadow: 1px 0 0 var(--divider-color);
+        }
+        th {
+          white-space: normal;
+          font-size: 11px;
+          letter-spacing: 0;
+          padding: 8px 4px;
+        }
+        td {
+          padding: 6px 4px;
+        }
+        .last {
+          padding-right: 12px;
+        }
+        .area-top {
+          padding: 14px 14px 8px;
+        }
       }
       .cell.on {
         background: var(--primary-color);

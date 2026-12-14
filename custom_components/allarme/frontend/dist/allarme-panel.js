@@ -962,16 +962,16 @@ var e=function(a,i){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Arr
           <div class="mode-label">${s}</div>
           <div class="small muted">${this.t(`modes.${a}`)}</div>
         </td>
-        <td>
+        <td class="sw">
           <ha-switch
             .checked=${n}
             aria-label=${this.t("mode_toggle","mode",s,"area",e.name)}
             @change=${i=>this.saveMode(i,e,a,{enabled:i.target.checked})}
           ></ha-switch>
         </td>
-        <td>${this.renderTime(e,a,"exit_time",Ds,s)}</td>
-        <td>${this.renderTime(e,a,"entry_time",Ds,s)}</td>
-        <td>${this.renderTime(e,a,"trigger_time",qs,s)}</td>
+        <td class="time" data-label=${this.t("columns.exit_time")}>${this.renderTime(e,a,"exit_time",Ds,s)}</td>
+        <td class="time" data-label=${this.t("columns.entry_time")}>${this.renderTime(e,a,"entry_time",Ds,s)}</td>
+        <td class="time" data-label=${this.t("columns.trigger_time")}>${this.renderTime(e,a,"trigger_time",qs,s)}</td>
         <td class="last">
           ${n?F`<a class="link" href=${ws("sensors",{filter:{area:e.area_id,mode:a}})}>
                 ${this.t("sensors_used","used",String(r),"total",String(i.length))}
@@ -1133,6 +1133,57 @@ var e=function(a,i){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Arr
       }
       .mode-label {
         font-weight: 600;
+      }
+      @media (max-width: 700px) {
+        table {
+          min-width: 0;
+        }
+        thead {
+          display: none;
+        }
+        tr {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          gap: 8px 12px;
+          padding: 14px 16px;
+          border-top: 1px solid var(--divider-color);
+        }
+        td,
+        td.first,
+        td.last {
+          display: block;
+          padding: 0;
+          border: none;
+        }
+        td.sw {
+          grid-column: 2;
+          grid-row: 1;
+          align-self: center;
+        }
+        td.time,
+        td.last {
+          grid-column: 1 / -1;
+        }
+        td.time {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+        }
+        td.time::before {
+          content: attr(data-label);
+          color: var(--secondary-text-color);
+          font-size: 14px;
+        }
+        tr.off td.time {
+          display: none;
+        }
+        td.last a.link,
+        td.last span {
+          display: inline-flex;
+          align-items: center;
+          min-height: 44px;
+        }
       }
       tr.off .mode-label,
       tr.off .first .muted {
@@ -2258,9 +2309,9 @@ var e=function(a,i){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Arr
             <thead>
               <tr>
                 <th class="first">${this.t("columns.sensor")}</th>
-                <th>${this.t("columns.state")}</th>
+                <th class="col-state">${this.t("columns.state")}</th>
                 ${i.map(e=>F`<th class="center ${e==this.selectedMode?"hl":""}">${this.modeName(e)}</th>`)}
-                <th>${this.t("columns.behavior")}</th>
+                <th class="col-behavior">${this.t("columns.behavior")}</th>
                 <th class="last center">${this.t("columns.enabled")}</th>
               </tr>
             </thead>
@@ -2274,14 +2325,18 @@ var e=function(a,i){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Arr
       <tr class=${n?"off":""}>
         <td class="first">
           <a class="name" href=${s} @click=${a=>this.openEditor(a,e.entity_id)}>${t}</a>
-          <div class="small muted">
+          <div class="small muted wide-only">
             ${Mn(`panels.sensors.cards.editor.fields.device_type.choose.${e.type}.name`,this.hass.language)}
             · ${e.entity_id}
           </div>
+          <div class="narrow-only">
+            ${this.renderState(e)}
+            <div class="small muted">${this.behavior(e)}</div>
+          </div>
         </td>
-        <td>${this.renderState(e)}</td>
+        <td class="col-state">${this.renderState(e)}</td>
         ${a.map(a=>F`<td class="center">${this.renderCell(e,a,i,t)}</td>`)}
-        <td class="behavior">${this.behavior(e)}</td>
+        <td class="behavior col-behavior">${this.behavior(e)}</td>
         <td class="last center">
           <ha-switch
             .checked=${e.enabled}
@@ -2436,6 +2491,52 @@ var e=function(a,i){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Arr
         align-items: center;
         justify-content: center;
         padding: 0;
+      }
+      .narrow-only {
+        display: none;
+      }
+      @media (max-width: 700px) {
+        table {
+          min-width: 0;
+        }
+        .col-state,
+        .col-behavior,
+        .wide-only {
+          display: none;
+        }
+        .narrow-only {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 4px;
+          padding-bottom: 4px;
+        }
+        th.first,
+        td.first {
+          position: sticky;
+          left: 0;
+          z-index: 1;
+          background: var(--card-background-color);
+          min-width: 140px;
+          max-width: 46vw;
+          padding-left: 14px;
+          box-shadow: 1px 0 0 var(--divider-color);
+        }
+        th {
+          white-space: normal;
+          font-size: 11px;
+          letter-spacing: 0;
+          padding: 8px 4px;
+        }
+        td {
+          padding: 6px 4px;
+        }
+        .last {
+          padding-right: 12px;
+        }
+        .area-top {
+          padding: 14px 14px 8px;
+        }
       }
       .cell.on {
         background: var(--primary-color);
@@ -3741,7 +3842,7 @@ var e=function(a,i){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Arr
             ${Mn("title",this.hass.language)}
           </div>
           <div class="version">
-            v${"0.1.12"}
+            v${"0.1.13"}
           </div>
         </div>
 
@@ -3865,8 +3966,12 @@ var e=function(a,i){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Arr
       @media (max-width: 870px) {
         .layout {
           flex-direction: column;
+          align-items: stretch;
           padding: 12px;
           gap: 12px;
+        }
+        .view {
+          width: 100%;
         }
         .menu {
           position: static;
