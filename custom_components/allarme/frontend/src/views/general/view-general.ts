@@ -459,6 +459,9 @@ export class AlarmViewGeneral extends SubscribeMixin(LitElement) {
       .area-top h2 {
         margin: 0;
       }
+      .area-top > .grow {
+        flex: 1 1 220px;
+      }
       .scroll {
         overflow-x: auto;
       }

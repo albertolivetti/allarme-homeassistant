@@ -267,6 +267,14 @@ var e=function(a,i){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Arr
     display: flex;
     flex-direction: column;
     gap: 20px;
+    min-width: 0;
+  }
+  /* Long entity IDs and names wrap instead of widening the page on phones. */
+  .page .small,
+  .page .muted,
+  .page .name,
+  .page a.row-name {
+    overflow-wrap: anywhere;
   }
   .narrow-page {
     max-width: 720px;
@@ -276,6 +284,10 @@ var e=function(a,i){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Arr
     align-items: flex-end;
     gap: 16px;
     flex-wrap: wrap;
+  }
+  /* Title and description keep a readable width: the buttons go below them when there is no room. */
+  .page-head > .grow {
+    flex: 1 1 280px;
   }
   h1 {
     margin: 0;
@@ -1101,6 +1113,9 @@ var e=function(a,i){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Arr
       }
       .area-top h2 {
         margin: 0;
+      }
+      .area-top > .grow {
+        flex: 1 1 220px;
       }
       .scroll {
         overflow-x: auto;
@@ -3842,7 +3857,7 @@ var e=function(a,i){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Arr
             ${Mn("title",this.hass.language)}
           </div>
           <div class="version">
-            v${"0.1.13"}
+            v${"0.1.14"}
           </div>
         </div>
 

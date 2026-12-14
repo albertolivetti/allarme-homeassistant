@@ -6,6 +6,14 @@ export const pageStyles = css`
     display: flex;
     flex-direction: column;
     gap: 20px;
+    min-width: 0;
+  }
+  /* Long entity IDs and names wrap instead of widening the page on phones. */
+  .page .small,
+  .page .muted,
+  .page .name,
+  .page a.row-name {
+    overflow-wrap: anywhere;
   }
   .narrow-page {
     max-width: 720px;
@@ -15,6 +23,10 @@ export const pageStyles = css`
     align-items: flex-end;
     gap: 16px;
     flex-wrap: wrap;
+  }
+  /* Title and description keep a readable width: the buttons go below them when there is no room. */
+  .page-head > .grow {
+    flex: 1 1 280px;
   }
   h1 {
     margin: 0;
